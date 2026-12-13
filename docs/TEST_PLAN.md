@@ -1,0 +1,38 @@
+# Kế hoạch kiểm thử Cái Răng
+
+Chạy logic bằng Unity Test Runner EditMode với seed và đồng hồ giả. PlayMode kiểm tra scene và prefab. Backend chạy dotnet test với PostgreSQL thử nghiệm tách biệt. Ghi build, thiết bị, seed, bước tái hiện, mong đợi, thực tế và bằng chứng vào PROGRESS.
+
+| Mã | Ca thử | Kết quả cần đạt |
+|---|---|---|
+| T01 | Build sạch, vào và rời màn hai lần | Một bootstrap, không nhân event hoặc mất liên kết asset |
+| T02 | Import bảng hợp lệ, sau đó thử ID trùng, thiếu pool, weight âm | Cấu hình hợp lệ được tạo. Lỗi ghi rõ sheet và dòng, giữ bản tốt |
+| T03 | Xả 4 kiện giãn theo tốc băng, giữ món qua cuối pha xả, đập sát hố | Đợi băng trống mới nghỉ 16 giây. Rác mới còn ít nhất 5,25 giây ở tốc cơ bản |
+| T04 | Hai ngón, NPC tranh chỗ cuối, Pause khi kéo, callback sau trả pool | Một chủ và một kết quả, không vượt kho hoặc trừ lặp |
+| T05 | Ép 15 rồi 16 chai, trộn chai và lon, ép 6 pin + 5 đèn + 5 chai hóa chất | Chỉ 16 chai hoặc hỗn hợp nguy hại hợp lệ. Mỗi lần thành công trừ 8 vàng |
+| T06 | Tạo 100 bảng theo seed, đổi sau 2/3 đợt, tải lại, bấm giao kép | Bảng mới có đơn lẻ, không trùng. Chỉ đổi khi đủ, chỉ nhận một thưởng |
+| T07 | Mua tốc độ trước NPC, mua NPC, thay nhóm, nâng `conveyor_control` cấp 1–2, thử mức đầy 19/24 và 20/24 | Chặn mua sai thứ tự, chọn đúng món gần hố, hệ số tốc độ băng hạ đúng 0,90 rồi 0,80. Cảnh báo từ 20/24 |
+| T08 | Tắt app giữa đợt, giữa nghỉ, lỗi ghi hoặc hỏng file chính | Phục hồi mốc hợp lệ, không nhân tồn hay tiến độ đổi |
+| T09 | Chạy B01–B08 trong SRS §4.8, thử Boss phóng rễ khóa thùng, vuốt Tay máy lên 3 lần nhổ rễ, dùng Neutralizer gây Choáng 12s, để rác rơi hố hồi +2/+10 HP | Nhổ đủ 3 lần mở thùng ngay; Neutralizer trừ 30 HP, quét rễ & chặn hồi máu 12s; xả đợt liên tục không kẹt ở kiện thứ 10 |
+| T10 | Đòn cuối ở 120000 và 120001 ms, đồng thời vàng âm, hết giờ còn rác | Đúng hạn được thắng nếu vàng không âm. Quá hạn thua, vàng âm reset, dọn băng miễn phạt |
+| T11 | Hai refresh song song, logout khi refresh, đổi tài khoản, đọc chéo save | Một refresh thắng, phiên cũ không hồi sinh, dữ liệu cách ly |
+| T12 | Hai thiết bị cùng revision, gửi lại khi mất ACK, tái dùng ID khác nội dung | Một ghi thành công, retry nhận receipt, phân biệt hai lỗi 409 |
+| T13 | Kết quả 121000/121001 ms với dữ liệu còn lại hợp lệ, retry và phân trang | API nhận biên đầu, từ chối biên sau, hạng lấy nguyên lượt tốt nhất |
+| T14 | Cài APK sạch, mất mạng, nền/tiếp tục, chơi lại sau thắng | Khách chơi hết màn, giữ thành tích, nút và chữ trong safe area |
+| T15 | Đo 10 đợt và boss trên Android, API warm và cold qua mạng ngoài khi tắt máy dev | Đối chiếu SRS §5.1, ghi FPS, RAM, GC, độ trễ và p95. Tách cold start |
+
+## Kiểm thử [Game Feel](GAME_FEEL_SPEC.md)
+
+Chạy P1 trên bản demo, ghi P2 chưa triển khai là chưa áp dụng. Dùng cùng seed và lịch input khi so sánh.
+
+| Mã | Thao tác | Kết quả cần đạt |
+|---|---|---|
+| T16 | Đập hai lần, nhấc ngay khi rác bung, thả sai rồi sửa đúng, thử đầy rồi rơi | GF-01 đến GF-12 phân biệt đúng, sai, đầy. Một lần phạt mỗi sự kiện, không mất input hoặc tính lại điểm đúng boss. |
+| T17 | Giao kép, đóng panel khi xu bay, mua tiếp, ép lỗi, NPC tranh chỗ | GF-13 đến GF-20 hiện đúng số dư cuối, không nhân thưởng, không báo thành công khi lệnh bị từ chối. |
+| T18 | Dùng vật phẩm lúc đếm ngược (`BossCountdown`), chốt hai kiện sát nhau, Pause giây cuối và bỏ qua sao | GF-21 đến GF-28 khớp HP, số kiện và thời gian; dùng Neutralizer lúc `BossCountdown` giữ `canceledBales = 0`, trừ 30 HP, Choáng 12s và vẫn xả đợt 1 bình thường. So với lượt tắt VFX, kết quả giống nhau. |
+| T19 | Đổi tab liên tục, kiểm tra 3s cuối nháy báo rồi tự đóng panel khi hết nghỉ / Bỏ qua nghỉ, xuống nền và đổi scene | Panel tự đóng đúng mốc hết nghỉ, mở lại giữa đợt thì khóa lệnh kèm lý do, UI Pause bấm được. |
+| T20 | Tắt từng loại rung và SFX, mở lại app, thử trên máy thiếu rung | Cài đặt độc lập được lưu. Đọc được kết quả thả bằng hình và chữ. |
+| T21 | Trả object khi tween đang chạy rồi lấy lại ngay, làm đầy pool, lặp 10 đợt và boss | Không còn callback cũ, bóng, vệt hoặc scale sai. Theo dõi số tween, GC, FPS và RAM theo T15. |
+| T22 | Ghi thời điểm input và khung hình phản hồi đầu, đối chiếu bằng video tốc độ cao nếu có | Báo thiết bị, tần số quét, số mẫu và độ trễ. Kéo dưới 50 ms, UI dưới 100 ms. Đánh dấu chưa xác minh nếu độ phân giải đo không đủ. |
+| T23 | Chạy mô phỏng Monte Carlo cân bằng bằng các lớp Domain trong Unity Test Runner EditMode với 5.000 lượt và seed xác định | Xuất CSV thống kê từng lượt và tổng hợp các chỉ số cân bằng; cùng cấu hình và seed cho kết quả có thể tái lập. |
+
+Trước phát hành, chạy lại toàn bộ ca trên bản ứng viên. Chặn phát hành khi còn lỗi mất save, nhân tài nguyên, sai kết quả, lộ phiên hoặc không cài được. Ghi riêng các mục tiêu hiệu năng chưa đạt và điều kiện đo.

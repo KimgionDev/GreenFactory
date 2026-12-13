@@ -1,0 +1,44 @@
+# Kiến trúc Unity 6 • Cái Răng
+
+## Khởi động và vòng đời
+
+Bootstrap.unity tạo GameBootstrapper một lần, nạp cấu hình đã kiểm tra, khởi tạo DOTween, kho lưu, phiên tài khoản và API. Dùng constructor injection cho lớp C# và Initialize cho MonoBehaviour sau khi gắn tham chiếu Inspector. Chỉ giữ dịch vụ dùng xuyên scene ở gốc ứng dụng.
+
+MainMenu → WorldMap → Level_CaiRang. Truyền account scope và levelId qua SceneRouter. LevelInstaller tạo LevelSession từ checkpoint hoặc Levels, tạo pool, liên kết presenter rồi mới bật input. Khi rời màn, khóa input, lưu mốc hợp lệ, tháo event, hủy tác vụ theo phiên và thu hồi pool. Hủy phản hồi đến muộn theo sessionId.
+
+## Assembly và trách nhiệm
+
+Mỗi thư mục dưới Assets/Scripts dùng namespace và asmdef GreenFactory.<Tên thư mục>. Mũi tên trong bảng phụ thuộc đi từ module sử dụng đến module được gọi.
+
+| Thư mục | Tham chiếu nội bộ | Trách nhiệm |
+|---|---|---|
+| Domain | Không | LevelSession, WaveStateMachine, Inventory, OrderBoard, Worker, BossAttempt. C# thuần |
+| Application | Domain | Command, use case và các interface IClock, ICheckpointStore, IGameApi, IRandomSource |
+| Configuration | Domain | Chuyển ScriptableObject thành dữ liệu bất biến theo phiên |
+| Infrastructure | Application, Domain | Adapter lưu JSON, HTTP và hàng đợi theo tài khoản |
+| Components | Application, Domain | Pool, collider, input, chuyển động và hiển thị vật thể |
+| Presentation | Application, Domain | MVP cho HUD, kho, cửa hàng và hạng. View nhận input, Presenter đọc trạng thái qua sự kiện |
+| Bootstrap | Các module trên | Ghép phụ thuộc và quản lý scene |
+
+Assets/Editor/BalanceImporter chỉ chạy Editor. Kiểm tra 12 bảng theo SDD §4.2 trước khi ghi asset. ImportRules là hướng dẫn. Các quy tắc mới chưa có cột số riêng dùng GameplayRules.asset theo phiên bản, gồm ngưỡng cảnh báo, giới hạn điểm sinh, đếm ngược và chu kỳ đổi đơn. Tránh sao chép giá trị đã có cột Excel.
+
+## Luồng lệnh
+
+PressPanel → InventoryPresenter → PressBlockUseCase.Execute(command) → kiểm tra phase, ID, tồn, phí, ô → tạo trạng thái mới → ghi checkpoint → công bố trạng thái và sự kiện → HUD. Lỗi ghi giữ trạng thái trước lệnh và cho thử lại. Tuần tự hóa thao tác trên cùng phiên. Facade của màn chỉ chuyển tiếp lệnh.
+
+NormalBurst → Drain → NormalRest → NormalBurst hoặc BossCountdown → vòng lặp BossBurst → BossDrain → BossRest liên tục cho tới khi Boss về 0 HP hoặc hết 120 giây. Pause ghi nhớ pha gốc. Kết quả theo [D3](DECISIONS.md).
+
+## Game Feel trong Presentation
+
+Đặt module tại Assets/Scripts/Presentation/GameFeel. GameBootstrapper khởi tạo AnimationBootstrapper một lần. LevelInstaller cấp GameFeelService theo phiên, truyền preset và các adapter đã cấu hình. Presenter phát phản hồi cục bộ khi nhấn, còn phản hồi kết quả lấy từ sự kiện đã chốt theo [đặc tả](GAME_FEEL_SPEC.md).
+
+| Nguồn | Thành phần nhận | Trách nhiệm |
+|---|---|---|
+| Input và Presenter | ButtonFeedback, PanelTransition | Nhấn, hủy, đóng mở, khóa chạm |
+| Kéo thả (`TrashDragHandler`) | RobotArmView | Lao đầu kẹp (`1_3_robot_arm_claw`) + thân đốt (`1_4_arm_segment`) từ mép trên xuống bám món đang giữ, mở ngàm và thu về khi thả hoặc Pause |
+| Sự kiện kiện và thùng | HitFlashController, ParticleEffectPool | Tra cứu Visual theo ID, phát hạt tại vị trí đã chụp trước khi thu hồi |
+| Thay đổi tồn và vàng | FloatingTextController, CoinFlyController | Hiển thị chênh lệch đúng một lần theo ID giao dịch, đọc số dư mới nhất |
+| BossAttempt | HealthBarAnimator, CameraShakeController | Đọc HP và thời gian thật, giới hạn rung lớp hình |
+| Tín hiệu cần rung | HapticService qua interface | Kiểm tra thiết bị, tùy chọn và khoảng cách giữa lần rung |
+
+Tách tín hiệu hình ảnh khỏi lệnh nghiệp vụ. Nếu một giao dịch phát nhiều event, chỉ sự kiện thay đổi số dư sinh chữ vàng. Khi tải checkpoint chỉ vẽ trạng thái hiện tại. Hủy đăng ký trước khi trả pool. Callback phải khớp sessionId và ID lần thuê object. Lỗi hoặc thiếu prefab VFX vẫn cho Presenter cập nhật chữ và số.

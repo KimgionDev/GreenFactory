@@ -1,0 +1,546 @@
+fileFormatVersion: 2
+guid: b84d0cd6cb19b7145a97ebab64f2c42b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4105700681089726618
+    second: legacy_barge_idle_sheet_0
+  - first:
+      213: 4132204178035388169
+    second: legacy_barge_idle_sheet_1
+  - first:
+      213: 2900118474319297500
+    second: legacy_barge_idle_sheet_2
+  - first:
+      213: 250229133130655043
+    second: legacy_barge_idle_sheet_3
+  - first:
+      213: 1697572845310660693
+    second: legacy_barge_idle_sheet_4
+  - first:
+      213: 4568113845134842590
+    second: legacy_barge_idle_sheet_5
+  - first:
+      213: 4548914000291803955
+    second: legacy_barge_idle_sheet_6
+  - first:
+      213: 5689813341779492167
+    second: legacy_barge_idle_sheet_7
+  - first:
+      213: -7518564169260974575
+    second: legacy_barge_idle_sheet_8
+  - first:
+      213: -3212262784746863612
+    second: legacy_barge_idle_sheet_9
+  - first:
+      213: 7862595723094240672
+    second: legacy_barge_idle_sheet_10
+  - first:
+      213: 7187226649395159651
+    second: legacy_barge_idle_sheet_11
+  - first:
+      213: -3458239052515197919
+    second: legacy_barge_idle_sheet_12
+  - first:
+      213: 7774733824358974562
+    second: legacy_barge_idle_sheet_13
+  - first:
+      213: 8805682437171530754
+    second: legacy_barge_idle_sheet_14
+  - first:
+      213: 5417161027595030455
+    second: legacy_barge_idle_sheet_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: legacy_barge_idle_sheet_0
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 17
+        width: 118
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6674195cbfe9507c0800000000000000
+      internalID: -4105700681089726618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: legacy_barge_idle_sheet_1
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 105
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90f2f2b7ec9885930800000000000000
+      internalID: 4132204178035388169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: legacy_barge_idle_sheet_2
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 99
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdb795c036a4f3820800000000000000
+      internalID: 2900118474319297500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: legacy_barge_idle_sheet_3
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 107
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 345e4b0221ef87300800000000000000
+      internalID: 250229133130655043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: legacy_barge_idle_sheet_4
+      rect:
+        serializedVersion: 2
+        x: 467
+        y: 106
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5505719328dfe8710800000000000000
+      internalID: 1697572845310660693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: legacy_barge_idle_sheet_5
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 100
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eda5ec8d653356f30800000000000000
+      internalID: 4568113845134842590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: legacy_barge_idle_sheet_6
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 109
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 333b13d9e2df02f30800000000000000
+      internalID: 4548914000291803955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: legacy_barge_idle_sheet_7
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 108
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74d7b03a61746fe40800000000000000
+      internalID: 5689813341779492167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: legacy_barge_idle_sheet_8
+      rect:
+        serializedVersion: 2
+        x: 597
+        y: 94
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11e383e19b1b8a790800000000000000
+      internalID: -7518564169260974575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: legacy_barge_idle_sheet_9
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 103
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 404c4fd3400cb63d0800000000000000
+      internalID: -3212262784746863612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: legacy_barge_idle_sheet_10
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 14
+        width: 118
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ada98ff62d8d1d60800000000000000
+      internalID: 7862595723094240672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: legacy_barge_idle_sheet_11
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 16
+        width: 118
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3626b6dde882eb360800000000000000
+      internalID: 7187226649395159651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: legacy_barge_idle_sheet_12
+      rect:
+        serializedVersion: 2
+        x: 389
+        y: 17
+        width: 118
+        height: 91
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12cb27e77edd100d0800000000000000
+      internalID: -3458239052515197919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: legacy_barge_idle_sheet_13
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 95
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2648120983765eb60800000000000000
+      internalID: 7774733824358974562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: legacy_barge_idle_sheet_14
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 14
+        width: 118
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20c4188a581143a70800000000000000
+      internalID: 8805682437171530754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: legacy_barge_idle_sheet_15
+      rect:
+        serializedVersion: 2
+        x: 517
+        y: 15
+        width: 118
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7bf44e4d04f9d2b40800000000000000
+      internalID: 5417161027595030455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      legacy_barge_idle_sheet_0: -4105700681089726618
+      legacy_barge_idle_sheet_1: 4132204178035388169
+      legacy_barge_idle_sheet_10: 7862595723094240672
+      legacy_barge_idle_sheet_11: 7187226649395159651
+      legacy_barge_idle_sheet_12: -3458239052515197919
+      legacy_barge_idle_sheet_13: 7774733824358974562
+      legacy_barge_idle_sheet_14: 8805682437171530754
+      legacy_barge_idle_sheet_15: 5417161027595030455
+      legacy_barge_idle_sheet_2: 2900118474319297500
+      legacy_barge_idle_sheet_3: 250229133130655043
+      legacy_barge_idle_sheet_4: 1697572845310660693
+      legacy_barge_idle_sheet_5: 4568113845134842590
+      legacy_barge_idle_sheet_6: 4548914000291803955
+      legacy_barge_idle_sheet_7: 5689813341779492167
+      legacy_barge_idle_sheet_8: -7518564169260974575
+      legacy_barge_idle_sheet_9: -3212262784746863612
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

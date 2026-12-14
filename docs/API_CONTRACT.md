@@ -1,5 +1,7 @@
 # Hợp đồng API v1 dự kiến
 
+**Đề tài:** Xây dựng trò chơi di động 2D quản lý nhà máy phân loại rác thải tích hợp đồng bộ tiến trình và xếp hạng trực tuyến - Green Factory
+
 HTTPS, JSON camelCase, đường dẫn gốc /api/v1. DTO dạng record trong backend/src/GreenFactory.Api/Contracts. UUID cho requestId và attemptId. Thời điểm UTC ISO 8601. Dùng Bearer JWT cho save và results, lấy tài khoản từ token. Bảng hạng đọc công khai, chỉ trả tên hiển thị.
 
 | Method và đường dẫn | Đầu vào | Phản hồi thành công |

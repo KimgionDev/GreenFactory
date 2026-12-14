@@ -1,4 +1,6 @@
-# Game Design Document (GDD) — Green Factory (Nhà máy xanh)
+# Game Design Document (GDD)
+
+**Đề tài:** Xây dựng trò chơi di động 2D quản lý nhà máy phân loại rác thải tích hợp đồng bộ tiến trình và xếp hạng trực tuyến - Green Factory
 
 **Tác giả:** Nguyễn Ngọc Đức Phát — B2303840  
 **Đơn vị:** Trường CNTT&TT – Đại học Cần Thơ  

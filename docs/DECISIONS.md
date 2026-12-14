@@ -1,5 +1,7 @@
 # Quyết định thiết kế • Cập nhật 13/12/2026
 
+**Đề tài:** Xây dựng trò chơi di động 2D quản lý nhà máy phân loại rác thải tích hợp đồng bộ tiến trình và xếp hạng trực tuyến - Green Factory
+
 Áp dụng cho cai_rang_v3_3. Các giá trị dưới đây dùng để chơi thử. Giữ phiên bản cũ cho dữ liệu đã lưu và đăng ký cấu hình mới trước khi nhận kết quả.
 
 ## D1 • Nhịp chơi và thao tác

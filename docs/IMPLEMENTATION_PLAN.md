@@ -1,5 +1,7 @@
 # Green Factory • Kế hoạch triển khai 15 tuần
 
+**Đề tài:** Xây dựng trò chơi di động 2D quản lý nhà máy phân loại rác thải tích hợp đồng bộ tiến trình và xếp hạng trực tuyến - Green Factory
+
 Một người phát triển với AI hỗ trợ. Mục tiêu là một màn Cái Răng chơi được offline, có tài khoản, lưu cloud, xếp hạng, APK Android đã ký và hồ sơ bảo vệ.
 
 Đọc [SRS](SRS.md), [SDD](SDD.md), [quyết định](DECISIONS.md) và [kiến trúc](UNITY_ARCHITECTURE.md). Dùng [API](API_CONTRACT.md), [UI](UI_SPEC.md) và [test](TEST_PLAN.md) làm tiêu chí bàn giao. Thứ tự thực hiện theo tuần. Đưa lưu cục bộ lên trước boss để thử thu phí và phục hồi ngay khi tích hợp.

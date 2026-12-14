@@ -1,5 +1,7 @@
 # Game Feel • Green Factory v3.3
 
+**Đề tài:** Xây dựng trò chơi di động 2D quản lý nhà máy phân loại rác thải tích hợp đồng bộ tiến trình và xếp hạng trực tuyến - Green Factory
+
 Khi thả một món, người chơi cần nhận ra ngay ba kết quả khác nhau. Thùng nảy và số tồn tăng khi nhận đúng. Thùng lắc ngang và hiện mức phạt khi sai nhóm. Thùng đầy hiện chữ **Đầy** cùng sức chứa và trả món về băng. Chỉ trường hợp sai nhóm hiện số phạt tại thời điểm thả.
 
 ## Cách đọc và chỉnh thông số

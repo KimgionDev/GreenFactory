@@ -1,5 +1,7 @@
 # Kế hoạch kiểm thử Cái Răng
 
+**Đề tài:** Xây dựng trò chơi di động 2D quản lý nhà máy phân loại rác thải tích hợp đồng bộ tiến trình và xếp hạng trực tuyến - Green Factory
+
 Chạy logic bằng Unity Test Runner EditMode với seed và đồng hồ giả. PlayMode kiểm tra scene và prefab. Backend chạy dotnet test với PostgreSQL thử nghiệm tách biệt. Ghi build, thiết bị, seed, bước tái hiện, mong đợi, thực tế và bằng chứng vào PROGRESS.
 
 | Mã | Ca thử | Kết quả cần đạt |

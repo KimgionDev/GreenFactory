@@ -1,6 +1,6 @@
 # THIẾT KẾ PHẦN MỀM (SDD)
 
-**Dự án: GREEN FACTORY (NHÀ MÁY XANH)**
+**Dự án: Xây dựng trò chơi di động 2D quản lý nhà máy phân loại rác thải tích hợp đồng bộ tiến trình và xếp hạng trực tuyến - Green Factory**
 **Phiên bản: 3.3 (bản cập nhật nội dung)**
 
 **Được chuẩn bị bởi:**
@@ -44,7 +44,7 @@
 
 ### 1.1 Mục đích
 
-Tài liệu Thiết kế Phần mềm (SDD) này cung cấp bản mô tả kỹ thuật cho **Green Factory (Nhà Máy Xanh)**. Mục tiêu chính là chuyển hóa yêu cầu SRS thành kiến trúc phân tầng Client–Server, dữ liệu PostgreSQL qua EF Core/Npgsql 10, các Design Patterns và luồng gameplay, kho, đơn hàng, boss, đồng bộ, xếp hạng. Đây là thiết kế đích; mô tả một lớp/API không có nghĩa đã triển khai.
+Tài liệu Thiết kế Phần mềm (SDD) này cung cấp bản mô tả kỹ thuật cho **Xây dựng trò chơi di động 2D quản lý nhà máy phân loại rác thải tích hợp đồng bộ tiến trình và xếp hạng trực tuyến - Green Factory**. Mục tiêu chính là chuyển hóa yêu cầu SRS thành kiến trúc phân tầng Client–Server, dữ liệu PostgreSQL qua EF Core/Npgsql 10, các Design Patterns và luồng gameplay, kho, đơn hàng, boss, đồng bộ, xếp hạng. Đây là thiết kế đích; mô tả một lớp/API không có nghĩa đã triển khai.
 
 ### 1.2 Phạm vi
 

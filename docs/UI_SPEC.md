@@ -1,5 +1,7 @@
 # Giao diện Android
 
+**Đề tài:** Xây dựng trò chơi di động 2D quản lý nhà máy phân loại rác thải tích hợp đồng bộ tiến trình và xếp hạng trực tuyến - Green Factory
+
 Bản APK Unity khóa cố định màn hình ngang (**Landscape**), neo HUD trong safe area và kiểm tra tỷ lệ **16:9** và **20:9** (không hỗ trợ xoay dọc trên APK; chế độ responsive Dọc/Ngang F12 chỉ phục vụ thử nghiệm trình duyệt ở bản web prototype). Chữ tiếng Việt đủ dấu, nhãn nhóm kèm biểu tượng. Dùng hình preview để tham khảo bố cục. Dữ liệu hiển thị theo SRS §3.1.
 
 | Màn hình | Thao tác và phản hồi |

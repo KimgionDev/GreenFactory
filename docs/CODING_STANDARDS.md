@@ -1,5 +1,7 @@
 # Quy chuẩn C# và Unity
 
+**Đề tài:** Xây dựng trò chơi di động 2D quản lý nhà máy phân loại rác thải tích hợp đồng bộ tiến trình và xếp hạng trực tuyến - Green Factory
+
 - PascalCase cho type, property, method và event. camelCase cho tham số, _camelCase cho field riêng. Tên thời gian ghi rõ Seconds hoặc Ms. Một kiểu công khai chính mỗi file.
 - Tách luật nghiệp vụ khỏi MonoBehaviour. Dùng ID ổn định, đồng hồ và nguồn ngẫu nhiên có thể thay trong test. Dùng số nguyên cho vàng và điểm, làm tròn xuống một lần khi tính thưởng.
 - Kiểm tra điều kiện trước khi ghi, xử lý lệnh lặp theo ID. Trả mã lỗi nghiệp vụ cho Presenter dịch. Ghi log có requestId, loại lỗi, phiên bản. Loại token và mật khẩu khỏi log.

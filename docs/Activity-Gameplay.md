@@ -1,5 +1,7 @@
 # Sơ đồ Activity toàn màn Cái Răng
 
+**Đề tài:** Xây dựng trò chơi di động 2D quản lý nhà máy phân loại rác thải tích hợp đồng bộ tiến trình và xếp hạng trực tuyến - Green Factory
+
 Đọc từ trên xuống. Các số liệu ép khối, sát thương và số kiện đồng bộ theo [GDD v3.3](GDD.md) và [GreenFactory_Balance.xlsx](GreenFactory_Balance.xlsx). Mũi tên nét đứt chỉ quy tắc áp dụng xuyên suốt hoặc nhánh xử lý đặc biệt.
 
 ```mermaid

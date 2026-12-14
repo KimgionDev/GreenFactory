@@ -1,6 +1,6 @@
 # ĐẶC TẢ YÊU CẦU PHẦN MỀM (SRS)
 
-# GREEN FACTORY (NHÀ MÁY XANH)
+# Xây dựng trò chơi di động 2D quản lý nhà máy phân loại rác thải tích hợp đồng bộ tiến trình và xếp hạng trực tuyến - Green Factory
 
 **Phiên bản 3.3 (bản rà soát)**
 
@@ -81,7 +81,7 @@ Các phiên bản trước ghi lịch sử thay đổi. Yêu cầu hiện hành 
 ## 1. Giới thiệu
 
 ### 1.1 Mục tiêu
-Tài liệu Đặc tả Yêu cầu Phần mềm (SRS) này mô tả chi tiết các yêu cầu chức năng và phi chức năng của trò chơi **"Green Factory (Nhà Máy Xanh)"**. Mục tiêu của tài liệu nhằm:
+Tài liệu Đặc tả Yêu cầu Phần mềm (SRS) này mô tả chi tiết các yêu cầu chức năng và phi chức năng của trò chơi **"Xây dựng trò chơi di động 2D quản lý nhà máy phân loại rác thải tích hợp đồng bộ tiến trình và xếp hạng trực tuyến - Green Factory"**. Mục tiêu của tài liệu nhằm:
 - Cung cấp cơ sở thống nhất về yêu cầu, phạm vi và luật chơi cốt lõi giữa sinh viên thực hiện, giảng viên hướng dẫn và hội đồng đánh giá đồ án tốt nghiệp.
 - Làm đầu vào cho kiến trúc Client-Server, dữ liệu PostgreSQL, logic Unity 6 kèm Game Feel bằng DOTween và Backend ASP.NET Core 10.
 - Đảm bảo nhất quán từ đập kiện hỗn hợp ngẫu nhiên, phân loại, kho và đơn hàng đến nâng cấp, boss, số sao và lưu kết quả.

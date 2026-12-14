@@ -1,5 +1,7 @@
 # Kiến trúc Unity 6 • Cái Răng
 
+**Đề tài:** Xây dựng trò chơi di động 2D quản lý nhà máy phân loại rác thải tích hợp đồng bộ tiến trình và xếp hạng trực tuyến - Green Factory
+
 ## Khởi động và vòng đời
 
 Bootstrap.unity tạo GameBootstrapper một lần, nạp cấu hình đã kiểm tra, khởi tạo DOTween, kho lưu, phiên tài khoản và API. Dùng constructor injection cho lớp C# và Initialize cho MonoBehaviour sau khi gắn tham chiếu Inspector. Chỉ giữ dịch vụ dùng xuyên scene ở gốc ứng dụng.

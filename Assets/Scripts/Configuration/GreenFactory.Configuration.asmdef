@@ -1,0 +1,16 @@
+{
+    "name": "GreenFactory.Configuration",
+    "rootNamespace": "GreenFactory.Configuration",
+    "references": [
+        "GUID:6ecc11210cc91ef449d4bb296b8d9860"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

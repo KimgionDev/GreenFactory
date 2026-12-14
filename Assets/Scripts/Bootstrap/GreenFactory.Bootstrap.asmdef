@@ -1,0 +1,22 @@
+{
+    "name": "GreenFactory.Bootstrap",
+    "rootNamespace": "GreenFactory.Bootstrap",
+    "references": [
+        "GUID:6ecc11210cc91ef449d4bb296b8d9860",
+        "GUID:1892b89a3f8d4a5438cdab1215f7d7a2",
+        "GUID:015a72adb0c5e444e97e2c60ff925f62",
+        "GUID:583022574056a734ca4005e2c7ae67c2",
+        "GUID:0f673701e45e73a44b9991c2c0bc1da7",
+        "GUID:d36b00d1368ee894f98fb1687cb43ba6",
+        "GUID:da3148869e8ac134d9ad760d86f51f25"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

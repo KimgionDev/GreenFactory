@@ -1,0 +1,20 @@
+{
+    "name": "GreenFactory.Presentation",
+    "rootNamespace": "GreenFactory.Presentation",
+    "references": [
+        "GUID:6ecc11210cc91ef449d4bb296b8d9860",
+        "GUID:1892b89a3f8d4a5438cdab1215f7d7a2",
+        "GUID:da3148869e8ac134d9ad760d86f51f25",
+        "GUID:6055be8ebefd69e48b49212b09b47b2f",
+        "GUID:75469ad4d38634e559750d17036d5f7c"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

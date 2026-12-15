@@ -36,5 +36,6 @@ Chạy P1 trên bản demo, ghi P2 chưa triển khai là chưa áp dụng. Dùn
 | T21 | Trả object khi tween đang chạy rồi lấy lại ngay, làm đầy pool, lặp 10 đợt và boss | Không còn callback cũ, bóng, vệt hoặc scale sai. Theo dõi số tween, GC, FPS và RAM theo T15. |
 | T22 | Ghi thời điểm input và khung hình phản hồi đầu, đối chiếu bằng video tốc độ cao nếu có | Báo thiết bị, tần số quét, số mẫu và độ trễ. Kéo dưới 50 ms, UI dưới 100 ms. Đánh dấu chưa xác minh nếu độ phân giải đo không đủ. |
 | T23 | Chạy mô phỏng Monte Carlo cân bằng bằng các lớp Domain trong Unity Test Runner EditMode với 5.000 lượt và seed xác định | Xuất CSV thống kê từng lượt và tổng hợp các chỉ số cân bằng; cùng cấu hình và seed cho kết quả có thể tái lập. |
+| T24 | Nạp snapshot qua `IGameConfigProvider`; gọi `ITrashSpriteProvider` với `trashId` thiếu/ảnh lỗi; đổi provider Local sang provider giả | Gameplay không đọc trực tiếp ScriptableObject/`Resources`; luôn trả fallback sprite; đổi provider tại Bootstrap không sửa code gameplay. |
 
-Trước phát hành, chạy lại toàn bộ ca trên bản ứng viên. Chặn phát hành khi còn lỗi mất save, nhân tài nguyên, sai kết quả, lộ phiên hoặc không cài được. Ghi riêng các mục tiêu hiệu năng chưa đạt và điều kiện đo.
+Trước phát hành, chạy lại toàn bộ ca trên bản ứng viên. Chặn phát hành khi còn lỗi mất save, nhân tài nguyên, sai kết quả, lộ phiên hoặc không cài được. Ghi riêng các mục tiêu hiệu năng chưa đạt và điều kiện đo. T24 kiểm tra hợp đồng Provider của MVP; OTA thật (nếu bật) chỉ thay provider giả bằng Remote, không nằm trong tiêu chí nghiệm thu bắt buộc.

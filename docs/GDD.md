@@ -10,7 +10,7 @@
 
 Green Factory là game 2D một người chơi trên Android, kết hợp thao tác phân loại rác với quản lý kho và trạm. Người chơi trực tiếp đập kiện, kéo thả từng món và quyết định giữ, bán hay xử lý hàng để tích vàng, nâng cấp và đánh boss.
 
-Bản luận văn do một người thực hiện trong 15 tuần. Phạm vi là **một màn hoàn chỉnh tại trạm ven chợ nổi Cái Răng, Cần Thơ**, từ đợt đầu đến kết quả boss và ba sao. Các trạm khác là ý tưởng mở rộng. Bản demo dự kiến phát hành miễn phí dưới dạng APK Android đã ký trên itch.io, kèm ảnh và video.
+Bản luận văn do một người thực hiện trong 15 tuần. Phạm vi là **một màn hoàn chỉnh tại trạm ven chợ nổi Cái Răng, Cần Thơ**, từ đợt đầu đến kết quả boss và ba sao. Các trạm khác là ý tưởng mở rộng. Bản demo dự kiến phát hành miễn phí dưới dạng APK Android đã ký trên itch.io, kèm ảnh và video. Cập nhật động TrashTypes/ảnh vật phẩm qua OTA không thuộc MVP; nếu triển khai chỉ là mở rộng kỹ thuật, không đổi vòng chơi.
 
 Người chơi là kỹ sư trưởng kiêm công nhân tại trạm. Intro ngắn có thể bỏ qua, đi từ lá rụng trên vỉa hè, lon nước trong khu dân cư và pin ở điểm thu gom trường học đến cảnh bật dây chuyền. Cảnh hoàn thành lần đầu có thể cho thấy khu phố quanh trạm sạch hơn. Hai cảnh là hạng mục hoàn thiện sau vòng chơi chính.
 

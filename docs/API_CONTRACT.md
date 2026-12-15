@@ -26,3 +26,7 @@ ProblemDetails kèm errorCode. 400 INVALID_INPUT, INVALID_RESULT hoặc CONFIG_U
 Khi mất mạng, timeout hoặc 5xx, GET và lệnh có ID chống lặp thử lại sau 2, 5, 15 giây rồi giữ hàng đợi. Gửi tuần tự theo tài khoản, giữ nguyên ID và nội dung. Refresh thất lạc phản hồi yêu cầu đăng nhập lại. Kết quả và snapshot có biên nhận riêng. Áp dụng kiểm tra hash, khóa và dung sai trong [SDD §5.6](SDD.md).
 
 Checkpoint dùng schema SDD, bổ sung restRemainingMs trong NormalRest, npcGroup khi đã mua và refreshProgress. blockSlots chỉ chứa ô đã dùng. Kiểm tra SKU, sức chứa và quan hệ cấp nâng ở dịch vụ. Với save cũ thiếu bộ đếm, mặc định 0. Nếu thiếu cấu hình tương thích, giữ bản gốc và báo CONFIG_UNSUPPORTED.
+
+## OTA cấu hình và ảnh vật phẩm
+
+OTA không thuộc hợp đồng API v1 của MVP. Nếu bật ở Tuần 11–13 hoặc sau này, client tải một gói cấu hình/ảnh có phiên bản từ nguồn Admin/API riêng, kiểm tra hash và cache cục bộ; không thêm endpoint bắt buộc, bảng DB Admin hoặc thay đổi các endpoint trong bảng trên. Gói lỗi hoặc thiếu ảnh phải giữ bản Local/fallback, không làm hỏng phiên đang chơi.

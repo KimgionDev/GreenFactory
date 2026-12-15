@@ -19,6 +19,7 @@ Mỗi tuần dự kiến 5 ngày. Hai ngày đầu viết ca thử và logic, ha
   - [ ] Build nhanh bản thử lên điện thoại Android thật, in và ghi lại `Application.persistentDataPath` để xác nhận đường dẫn `/data/data/<package>/files/`. — Đã build/cài trên máy thật theo báo cáo (Development Build + LZ4); **chưa in `Application.persistentDataPath`**, hoãn xác nhận đường dẫn sang Tuần 7 (`JsonCheckpointStore`) theo ghi chú D6 trong [PROGRESS](PROGRESS.md).
 - [x] Ngày 3–4 • Tạo 4 scene: `Bootstrap.unity`, `MainMenu.unity`, `WorldMap.unity` và `Level_CaiRang.unity`. — Đủ 4 scene trong `Assets/Scenes/`, thứ tự build Bootstrap → MainMenu → WorldMap → Level_CaiRang; đã xoá `SampleScene`.
   - [x] Tạo đủ 7 `.asmdef` dưới `Assets/Scripts` đúng chiều phụ thuộc trong [UNITY_ARCHITECTURE](UNITY_ARCHITECTURE.md): `Domain`, `Application`, `Configuration`, `Infrastructure`, `Components`, `Presentation`, `Bootstrap`. — Đúng 7 thư mục/asmdef; `Domain` không tham chiếu và `noEngineReferences: true`. Tham chiếu gói ngoài bổ sung: `Components`/`Presentation` dùng thêm `DOTween.Modules`, `Unity.TextMeshPro`, `Unity.InputSystem`; `Bootstrap` dùng thêm `DOTween.Modules`.
+  - [ ] Khai báo `GameConfigSnapshot`/`TrashTypeData` bất biến trong Domain (chỉ `trashId`, không `Sprite`), `IGameConfigProvider`/`ITrashSpriteProvider` trong Application và bản Local (`LocalGameConfigProvider`/`LocalTrashSpriteProvider`) trong Configuration; Bootstrap lắp bản Local, `GetSprite` luôn có fallback.
   - [ ] Viết `GameBootstrapper`, `AnimationBootstrapper` (khởi tạo `DOTween.Init` với `recycleAllByDefault: true`, `useSafeMode: true`, capacity `2000` tweeners / `200` sequences) và `SceneRouter` truyền account scope + `levelId`. — Chưa có file `.cs` nào trong `Assets/Scripts`.
   - [ ] Dựng khung log theo [D5](DECISIONS.md) và [CODING_STANDARDS](CODING_STANDARDS.md): `GameLog` (`[Conditional("GF_VERBOSE")]` cho `D`, giữ `W`/`E` trong release, đặt `StackTraceLogType.None` khi bật `GF_VERBOSE`), `IGameLogger`/`NullLogger`, và viết EditMode unit test cho `LogLine.Format`. — Chưa tạo.
   - [ ] Viết `ButtonFeedback` thử nút chuẩn `GF-29` (nhấn 90% trong `0,08s` InQuad, thả về gốc `0,15s` OutBack, hủy chạm trả kích thước, nối `.SetLink(gameObject)`). — Chưa tạo.
@@ -27,8 +28,8 @@ Mỗi tuần dự kiến 5 ngày. Hai ngày đầu viết ca thử và logic, ha
 ## Tuần 2 • P2 • Cấu hình
 
 - [ ] Ngày 1–2 • Viết BalanceImporter và BalanceValidator trong Assets/Editor, dùng ExcelDataReader chỉ cho Editor.
-- [ ] Ngày 3–4 • Sinh GameConfig và GameplayRules trong Assets/Data. Liên kết 9 sprite theo mã và kiểm tra cấu hình SQL. Tạo preset Game Feel và Visual tách collider.
-- [ ] Ngày 5 • Import trên bản sao có lỗi rồi so dữ liệu. T02.
+- [ ] Ngày 3–4 • Sinh GameConfig và GameplayRules trong Assets/Data. Liên kết 9 sprite theo mã và kiểm tra cấu hình SQL. Tạo preset Game Feel và Visual tách collider. Nối BalanceImporter → ScriptableObject → `GameConfigSnapshot`; kiểm tra `TrashFactory`, HUD, Kho và Đơn hàng chỉ đọc qua `IGameConfigProvider`/`ITrashSpriteProvider`; thử fallback sprite.
+- [ ] Ngày 5 • Import trên bản sao có lỗi rồi so dữ liệu. T02. Kiểm tra provider trả snapshot và fallback ảnh (T24).
 
 ## Tuần 3 • P3–4 • Băng chuyền
 
@@ -107,3 +108,11 @@ Mỗi tuần dự kiến 5 ngày. Hai ngày đầu viết ca thử và logic, ha
 - [ ] Ngày 1–2 • Biên tập **Chương Phân tích (`SRS`)**, **Chương Thiết kế (`SDD`, `UNITY_ARCHITECTURE`, `API_CONTRACT`, `schema.postgresql.sql`)**, **Chương Thực nghiệm & Kết quả** (ảnh APK thật + số đo + `T01–T22`) và Kết luận; gửi GVHD góp ý.
 - [ ] Ngày 3–4 • Chỉnh sửa quyển báo cáo theo góp ý của GVHD, đối chiếu SRS và kiểm tra format PDF; làm slide và diễn tập demo offline lẫn online.
 - [ ] Ngày 5 • Lưu bản báo cáo cuối, APK và toàn bộ bằng chứng bảo vệ, dành thời gian dự phòng.
+
+## Mở rộng tùy chọn • OTA (không tính vào MVP)
+
+Chỉ làm sau khi lõi Tuần 1–10 đạt, dự kiến Tuần 11–13 nếu còn thời gian hoặc ghi vào Hướng phát triển tương lai. Không thêm bảng DB Admin, không đổi hợp đồng `cai_rang_v3_3`, không sửa 7 `.asmdef`.
+
+- [ ] Viết `RemoteConfigProvider`/`RemoteTrashSpriteProvider` trong Infrastructure: tải JSON/PNG có phiên bản, kiểm tra hash, cache tại `Application.persistentDataPath`, giữ bản Local làm dự phòng.
+- [ ] Đổi lắp ráp tại Bootstrap sang provider Remote; giữ nguyên `IGameConfigProvider`/`ITrashSpriteProvider` và code gameplay.
+- [ ] Thử gói lỗi, thiếu ảnh, mất mạng; xác nhận `GetSprite` trả fallback và phiên đang chơi không hỏng.

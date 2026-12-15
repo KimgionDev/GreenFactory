@@ -4,6 +4,7 @@
 
 - PascalCase cho type, property, method và event. camelCase cho tham số, _camelCase cho field riêng. Tên thời gian ghi rõ Seconds hoặc Ms. Một kiểu công khai chính mỗi file.
 - Tách luật nghiệp vụ khỏi MonoBehaviour. Dùng ID ổn định, đồng hồ và nguồn ngẫu nhiên có thể thay trong test. Dùng số nguyên cho vàng và điểm, làm tròn xuống một lần khi tính thưởng.
+- Không đọc ScriptableObject hoặc `Resources` trực tiếp trong Components/Presentation. Lấy cấu hình qua `IGameConfigProvider`, ảnh qua `ITrashSpriteProvider`; `TrashTypeData` không giữ `Sprite`. `GetSprite` phải trả fallback khi thiếu ảnh/lỗi tải. Chỉ Configuration cài bản Local; Remote (OTA) nếu có nằm ở Infrastructure và được lắp tại Bootstrap.
 - Kiểm tra điều kiện trước khi ghi, xử lý lệnh lặp theo ID. Trả mã lỗi nghiệp vụ cho Presenter dịch. Ghi log có requestId, loại lỗi, phiên bản. Loại token và mật khẩu khỏi log.
 - Đăng ký và tháo event đối xứng. Khi trả pool, dừng tween, xóa chủ giữ và hủy callback cũ. Kiểm tra ID mới trước khi xử lý callback. Theo [quy tắc DOTween](dotween_ai_coding_rules.md).
 - Tránh tìm object, LINQ và tạo collection trong Update. Dùng Profiler đo trước khi tối ưu. Giới hạn Singleton ở dịch vụ xuyên scene.

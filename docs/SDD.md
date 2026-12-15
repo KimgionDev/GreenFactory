@@ -10,7 +10,7 @@
 **Giảng viên hướng dẫn:** [Chưa xác nhận]
 
 **Trường CNTT&TT – Đại học Cần Thơ**
-**Ngày rà soát:** 10/12/2026
+**Ngày rà soát:** 15/12/2026
 
 ---
 
@@ -37,6 +37,7 @@
 | Nguyễn Ngọc Đức Phát | 17/11/2026 | Giữ cấu trúc; cập nhật gameplay và kiến trúc Render–Neon, cấu hình cai_rang_v3_2.                                                   | **3.2**   |
 | Nguyễn Ngọc Đức Phát | 06/12/2026 | Chốt quy tắc chơi thử, kiến trúc Unity và kế hoạch kiểm thử. | **3.3** |
 | Nguyễn Ngọc Đức Phát | 10/12/2026 | Đồng bộ cân bằng Playtest Web Prototype (nhịp 16s, 15s/17,5s, `conveyor_control`, `hyacinth_bin_bind`), đặt tên PascalCase cho CSDL (`User`, `UserSave`...) và biên `ValidationSummary`. | **3.3** |
+| Nguyễn Ngọc Đức Phát | 15/12/2026 | Bổ sung Provider cấu hình/ảnh vật phẩm để chừa sẵn OTA; giữ nguyên luồng Excel → ScriptableObject và hợp đồng `cai_rang_v3_3` cho MVP. | **3.3** |
 
 ---
 
@@ -56,6 +57,7 @@ Tài liệu Thiết kế Phần mềm (SDD) này cung cấp bản mô tả kỹ 
 - **Authentication:** ASP.NET Core Identity với `IdentityUser<Guid>`, JWT access token và refresh token ngẫu nhiên chỉ lưu bản băm.
 - **Phát hành:** itch.io phân phối APK, ảnh, video và hướng dẫn; không chạy API .NET.
 - **Tùy chọn trong kỳ:** Mua vàng/vật phẩm bằng tiền thật nếu phần chính hoàn tất và còn thời gian. Trước tích hợp phải chốt xác minh giao dịch và quyền xếp hạng; chưa là chức năng bắt buộc.
+- **Tùy chọn mở rộng OTA:** Cập nhật động TrashTypes (thông số) và ảnh 2D vật phẩm từ Admin/API nếu lõi xong sớm ở Tuần 11–13, hoặc để ở Hướng phát triển tương lai. MVP vẫn dùng Excel → ScriptableObject cục bộ, giữ hợp đồng `cai_rang_v3_3`; không thêm bảng DB Admin và không bắt buộc triển khai OTA.
 
 ### 1.3 Bảng chú giải thuật ngữ
 
@@ -123,7 +125,7 @@ flowchart TD
     subgraph Client [Unity Android]
         UI[HUD - Kho - Đơn - Boss - DOTween]
         GP[Gameplay và giao dịch cục bộ]
-        Config[ScriptableObject]
+        Config[Config Provider - Local]
         Save[Lưu cục bộ và hàng đợi]
         Net[API Client]
         UI <--> GP
@@ -153,6 +155,8 @@ flowchart TD
     style Server fill:#e8f5e9,stroke:#1b5e20
     style DB fill:#fff3e0,stroke:#e65100
 ```
+
+Trong MVP, `Config Provider - Local` đọc ScriptableObject do BalanceImporter sinh ra và trả `GameConfigSnapshot`; nhánh OTA tương lai chỉ thay provider tại Bootstrap, không đổi luồng gameplay.
 
 **Triển khai dự kiến:** Dockerfile nhiều giai đoạn SDK/runtime .NET 10, context trong `backend/`. API nghe `PORT` trên mọi interface; liveness kiểm tra tiến trình, không truy vấn Neon. Kết nối Neon và khóa token dùng biến môi trường server. Không lưu dữ liệu bền vững trên filesystem container. Migration được kiểm tra và áp có kiểm soát.
 
@@ -246,6 +250,7 @@ Hệ thống được phân rã thành 7 module:
 
 - **Ba tầng, chơi trên thiết bị:** Mạng không nằm trên đường xử lý kéo thả. Server kiểm tra dữ liệu do Unity báo; bảng hạng demo không được mô tả là chống gian lận tuyệt đối.
 - **Data-Driven Design:** Prefab chung, mã ổn định, phiên bản và trọng số. Dự kiến dùng `ExcelDataReader` để nhập bảng cân bằng `.xlsx` và giữ nguyên tiếng Việt Unicode. Đặt importer cùng thư viện trong `Assets/Editor/` và cấu hình DLL chỉ dùng trong Editor để không đưa vào APK. Khi khởi tạo importer, đăng ký `Encoding.RegisterProvider(CodePagesEncodingProvider.Instance)` để hỗ trợ mã hóa theo bảng mã cũ.
+- **Cấu hình qua Provider:** `GameConfigSnapshot` và `TrashTypeData` là dữ liệu bất biến trong Domain; `TrashTypeData` chỉ giữ `trashId`, không giữ `UnityEngine.Sprite`. Application định nghĩa `IGameConfigProvider`/`ITrashSpriteProvider`; Configuration cài bản Local từ ScriptableObject; Components/Presentation chỉ tiêu thụ interface. Cách này giữ MVP chạy offline nhưng chừa chỗ thay provider Remote cho OTA mà không sửa gameplay.
 - **Mô phỏng cân bằng:** Dùng các lớp thuần trong Domain để chạy mô phỏng Monte Carlo trong Unity Test Runner EditMode, không phụ thuộc Scene hay giao diện.
 - **Thống kê:** Mỗi lượt dùng seed xác định được ghi nhận; xuất CSV các chỉ số cân bằng để so sánh cấu hình qua nhiều lượt mô phỏng.
 - **Giao dịch:** Unity cập nhật kho/vàng toàn bộ trước sự kiện UI; server cập nhật snapshot/receipt trong cùng transaction.
@@ -276,7 +281,7 @@ Mỗi mẫu có trách nhiệm cụ thể; không biến mọi lớp thành mộ
   - _Nơi áp dụng:_ OnGoldChanged, OnInventoryChanged, OnOrderChanged, OnBossHealthChanged, OnScoreChanged; HUD/popup hủy đăng ký đúng vòng đời.
 - **Factory Pattern (Nhà máy khởi tạo hướng dữ liệu):**
   - _Mục đích:_ Tạo món/kiện/đơn từ ID và cấu hình.
-  - _Nơi áp dụng:_ TrashFactory gán SKU/nhóm/Sprite lên prefab; OrderFactory sinh template/SKU/lượng/thưởng rồi lưu nguyên bản. Mở lại panel không random lại đơn.
+  - _Nơi áp dụng:_ TrashFactory lấy SKU/nhóm/thông số qua `IGameConfigProvider` và ảnh qua `ITrashSpriteProvider` rồi gán lên prefab; OrderFactory sinh template/SKU/lượng/thưởng từ snapshot rồi lưu nguyên bản. Mở lại panel không random lại đơn.
 - **Strategy Pattern (Mẫu chiến lược):**
   - _Mục đích:_ Tách chính sách nhóm/hình thức hàng khỏi bộ điều phối.
   - _Nơi áp dụng:_ IBinProcessStrategy kiểm tra nhóm/chỗ. Organic và Recyclable lưu để bán/giao; Hazardous lưu để xử lý/chế. Nhận đúng không tự cộng vàng/năng lượng. Giao Loose/Block dùng chung kiểm tra giao dịch.
@@ -300,6 +305,39 @@ Xem [đặc tả Game Feel](GAME_FEEL_SPEC.md) cho mã GF-01 đến GF-34 và [k
 
 AnimationBootstrapper khởi tạo DOTween với sức chứa 2000 tweeners và 200 sequences theo [quy tắc DOTween của dự án](dotween_ai_coding_rules.md).
 
+### 3.5 Cấu hình runtime và lớp Provider (chừa sẵn OTA)
+
+MVP giữ nguyên luồng Excel → ScriptableObject → `GameConfigSnapshot` và hợp đồng `cai_rang_v3_3`. Domain sở hữu dữ liệu bất biến; `TrashTypeData` chỉ có `trashId` cùng thông số kinh tế/nhóm, **không** có `UnityEngine.Sprite`. Ảnh vật phẩm là mối quan tâm của tầng hiển thị, không được kéo `UnityEngine` vào Domain.
+
+Application định nghĩa hai interface trung gian:
+
+```csharp
+public interface IGameConfigProvider
+{
+    Task<GameConfigSnapshot> LoadAsync(CancellationToken ct = default);
+}
+
+public interface ITrashSpriteProvider
+{
+    Sprite GetSprite(string trashId);
+}
+```
+
+- **Configuration:** `LocalGameConfigProvider` đọc ScriptableObject, kiểm tra và chuyển thành `GameConfigSnapshot`; `LocalTrashSpriteProvider` tra ảnh theo `trashId`. ScriptableObject vẫn là nguồn gốc và là bản dự phòng offline.
+- **Components/Presentation:** `TrashFactory`, HUD, Kho và Đơn hàng chỉ nhận `IGameConfigProvider`/`ITrashSpriteProvider`; không đọc trực tiếp ScriptableObject hoặc `Resources`.
+- **An toàn hiển thị:** `GetSprite` luôn trả fallback sprite khi thiếu ảnh, lỗi tải hoặc `trashId` lạ. Không ném lỗi ra UI và không để vật phẩm mất hình.
+- **Bootstrap:** lắp bản Local trong giai đoạn chính. Khi bật OTA sau này, chỉ thêm `RemoteConfigProvider`/`RemoteTrashSpriteProvider` ở Infrastructure (tải JSON/PNG có phiên bản, kiểm tra rồi cache tại `Application.persistentDataPath`) và đổi chỗ khởi tạo; code gameplay không đổi.
+- **Assembly:** giữ nguyên 7 `.asmdef` hiện có; Remote provider dùng lại Application/Domain/Infrastructure, không tạo assembly mới.
+
+### 3.6 Mở rộng tùy chọn: OTA cấu hình và ảnh vật phẩm
+
+OTA **không thuộc phạm vi bắt buộc của MVP**. Chỉ triển khai ở Tuần 11–13 nếu lõi Tuần 1–10 đã ổn, hoặc ghi vào Hướng phát triển tương lai. Mục tiêu là thêm/sửa `TrashTypes` (thông số) và ảnh 2D từ Admin/API mà không phát hành APK mới.
+
+- **Phạm vi tối thiểu nếu bật:** một gói cấu hình có `configVersion`, danh sách `TrashTypes` và manifest ảnh; client tải, kiểm tra khóa/kiểu/phiên bản, lưu cache và dùng ngay cho phiên mới. Không sửa checkpoint schema hay luật cân bằng.
+- **Không thêm trong MVP:** bảng DB Admin, màn hình quản trị, endpoint OTA công khai hoặc luồng duyệt nội dung. Nếu triển khai thật, Admin/API nằm ngoài phạm vi đồ án và phải có quyết định riêng.
+- **Tương thích:** gói OTA dùng cùng cấu trúc `GameConfigSnapshot`; nếu thiếu ảnh hoặc gói lỗi, giữ bản Local/fallback. Không đổi hợp đồng Excel `cai_rang_v3_3` của bản chính.
+- **Kiểm thử:** dùng provider giả để xác nhận đổi Local → Remote không sửa code gameplay, fallback ảnh hoạt động và không rò rỉ file cache.
+
 ---
 
 ## 4. Thiết kế dữ liệu
@@ -307,6 +345,8 @@ AnimationBootstrapper khởi tạo DOTween với sức chứa 2000 tweeners và 
 ### 4.1 Mô tả dữ liệu
 
 Unity giữ cấu hình và trạng thái chơi. PostgreSQL giữ tài khoản, snapshot đám mây và kết quả. Excel và `schema.postgresql.sql` hiện đều dùng đồng bộ `cai_rang_v3_3`. Khi phát hành bản cấu hình mới sau này phải đăng ký giới hạn thẩm định tương ứng qua migration trước khi chấp nhận kết quả.
+
+Trong client, ScriptableObject chỉ là nguồn dữ liệu gốc của MVP. `LocalGameConfigProvider` chuyển nó thành `GameConfigSnapshot` bất biến; gameplay và UI chỉ đọc snapshot/ảnh qua `IGameConfigProvider`/`ITrashSpriteProvider`. Vì vậy có thể thay bằng provider Remote cho OTA mà không sửa Domain, Components hay Presentation.
 
 `schema.postgresql.sql` là script tham chiếu khởi tạo một lần **sau** migration Identity tạo `public."User"` với `"Id" uuid` từ `IdentityUser<Guid>`. Identity sở hữu bảng mật khẩu và các bảng Identity; script ứng dụng không tạo chúng. Khi xây backend chuyển đối tượng ứng dụng vào migration EF/Npgsql. `archive/schema.sql` là SQL Server lịch sử, không chạy trên Neon. Quy ước đặt tên PascalCase theo EF Core: tên bảng/cột trong DB khớp 1-1 với C# và ERD ([ERD.puml](ERD.puml)); SQL viết tay phải đặt tên trong dấu nháy kép (`"UserSave"`). Thời gian server dùng `timestamptz`/UTC, mặc định now().
 
@@ -396,6 +436,7 @@ Dọn định kỳ SaveReceipt theo CreatedAt quá 30 ngày. Dọn UserSession k
 
 | Cấu trúc       | Trường chính                                                    | Quy tắc                                           |
 | :------------- | :-------------------------------------------------------------- | :------------------------------------------------ |
+| GameConfigSnapshot | configVersion, level, trashTypes, pools, waves, orders, upgrades, bosses | Bất biến theo phiên; `TrashTypeData` chỉ có `trashId` và thông số, không có `Sprite`. |
 | LevelRuntime   | levelId,configVersion,gold,score,burstIndex,phase,phaseElapsed  | Phiên bản cấu hình khóa cho lượt.                 |
 | InventoryState | looseByTrashId,blockSlots,binCapacities,neutralizerCount        | Tổng món theo nhóm, mỗi ô khối một SKU.           |
 | OrderInstance  | instanceId,templateId,lines,multiplier,reward,status            | SKU/lượng/thưởng đã random được giữ nguyên.       |
@@ -537,6 +578,8 @@ JSON Schema mẫu cho `ValidationSummary`. Mỗi phần tử `correctByClosedBal
 | `ImportRules`    | `key`, `value`                                                                                                                                                                                                                                                                                                                                    |
 
 Mỗi món rác chọn độc lập theo weight tương đối của pool; cùng pool hỗn hợp dùng cho thường/boss, không cố định nhóm trong kiện. Đơn chọn template theo weight và được phép lặp. Mỗi dòng chọn ngẫu nhiên một trashId cùng category, lượng nguyên trong min..max gồm hai đầu. Một multiplier chung cả đơn; thưởng=floor(tổng(quantity×goldPerUnit)×multiplier). Đơn đã sinh lưu trong snapshot, không random lại khi giao.
+
+**11. Cấu hình runtime và OTA (tùy chọn):** `GameConfigSnapshot` là ảnh chụp bất biến của một `configVersion`, chứa `TrashTypes` và các bảng liên quan đã kiểm tra. `TrashTypeData` chỉ có `trashId`, tên hiển thị, nhóm, giá và kích thước khối; ảnh do `ITrashSpriteProvider` phân giải riêng. Bản Local lấy từ ScriptableObject. Nếu bật OTA, gói JSON/PNG dùng cùng cấu trúc snapshot, có manifest `trashId → tệp + hash`; client kiểm tra phiên bản/hash, cache tại `Application.persistentDataPath` và giữ bản Local làm dự phòng. Gói lỗi hoặc thiếu ảnh không được làm hỏng phiên đang chơi; `GetSprite` trả fallback. Thiết kế này không thêm bảng DB Admin, không đổi `schema.postgresql.sql` và không thay hợp đồng Excel `cai_rang_v3_3` của MVP.
 
 ### 4.3 Sơ đồ ERD (Cơ sở dữ liệu PostgreSQL)
 

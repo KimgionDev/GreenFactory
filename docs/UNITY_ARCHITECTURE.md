@@ -4,7 +4,7 @@
 
 ## Khởi động và vòng đời
 
-Bootstrap.unity tạo GameBootstrapper một lần, nạp cấu hình đã kiểm tra, khởi tạo DOTween, kho lưu, phiên tài khoản và API. Dùng constructor injection cho lớp C# và Initialize cho MonoBehaviour sau khi gắn tham chiếu Inspector. Chỉ giữ dịch vụ dùng xuyên scene ở gốc ứng dụng.
+Bootstrap.unity tạo GameBootstrapper một lần, nạp cấu hình đã kiểm tra, khởi tạo DOTween, kho lưu, phiên tài khoản và API. Cấu hình và ảnh vật phẩm đi qua `IGameConfigProvider`/`ITrashSpriteProvider`; bản Local đọc ScriptableObject trong MVP. Dùng constructor injection cho lớp C# và Initialize cho MonoBehaviour sau khi gắn tham chiếu Inspector. Chỉ giữ dịch vụ dùng xuyên scene ở gốc ứng dụng.
 
 MainMenu → WorldMap → Level_CaiRang. Truyền account scope và levelId qua SceneRouter. LevelInstaller tạo LevelSession từ checkpoint hoặc Levels, tạo pool, liên kết presenter rồi mới bật input. Khi rời màn, khóa input, lưu mốc hợp lệ, tháo event, hủy tác vụ theo phiên và thu hồi pool. Hủy phản hồi đến muộn theo sessionId.
 
@@ -14,15 +14,39 @@ Mỗi thư mục dưới Assets/Scripts dùng namespace và asmdef GreenFactory.
 
 | Thư mục | Tham chiếu nội bộ | Trách nhiệm |
 |---|---|---|
-| Domain | Không | LevelSession, WaveStateMachine, Inventory, OrderBoard, Worker, BossAttempt. C# thuần |
-| Application | Domain | Command, use case và các interface IClock, ICheckpointStore, IGameApi, IRandomSource |
-| Configuration | Domain | Chuyển ScriptableObject thành dữ liệu bất biến theo phiên |
-| Infrastructure | Application, Domain | Adapter lưu JSON, HTTP và hàng đợi theo tài khoản |
-| Components | Application, Domain | Pool, collider, input, chuyển động và hiển thị vật thể |
-| Presentation | Application, Domain | MVP cho HUD, kho, cửa hàng và hạng. View nhận input, Presenter đọc trạng thái qua sự kiện |
-| Bootstrap | Các module trên | Ghép phụ thuộc và quản lý scene |
+| Domain | Không | LevelSession, WaveStateMachine, Inventory, OrderBoard, Worker, BossAttempt. C# thuần. Giữ `GameConfigSnapshot`/`TrashTypeData` bất biến; `TrashTypeData` chỉ có `trashId` và thông số, không chứa `UnityEngine.Sprite` |
+| Application | Domain | Command, use case và các interface `IClock`, `ICheckpointStore`, `IGameApi`, `IRandomSource`, `IGameConfigProvider`, `ITrashSpriteProvider` |
+| Configuration | Domain | Chuyển ScriptableObject thành `GameConfigSnapshot` của Domain. Là bộ dữ liệu gốc và nguồn dự phòng offline; cài `LocalGameConfigProvider`/`LocalTrashSpriteProvider` |
+| Infrastructure | Application, Domain | Adapter lưu JSON, HTTP và hàng đợi theo tài khoản. Chỗ dự kiến đặt `RemoteConfigProvider`/`RemoteTrashSpriteProvider` nếu bật OTA |
+| Components | Application, Domain | Pool, collider, input, chuyển động và hiển thị vật thể. Chỉ lấy dữ liệu/ảnh qua provider, không đọc trực tiếp ScriptableObject hay Resources |
+| Presentation | Application, Domain | MVP cho HUD, kho, cửa hàng và hạng. View nhận input, Presenter đọc trạng thái qua sự kiện; chỉ lấy dữ liệu/ảnh qua provider |
+| Bootstrap | Các module trên | Ghép phụ thuộc và quản lý scene. MVP lắp bản Local; khi bật OTA chỉ đổi chỗ khởi tạo sang provider Remote |
 
 Assets/Editor/BalanceImporter chỉ chạy Editor. Kiểm tra 12 bảng theo SDD §4.2 trước khi ghi asset. ImportRules là hướng dẫn. Các quy tắc mới chưa có cột số riêng dùng GameplayRules.asset theo phiên bản, gồm ngưỡng cảnh báo, giới hạn điểm sinh, đếm ngược và chu kỳ đổi đơn. Tránh sao chép giá trị đã có cột Excel.
+
+## Cấu hình, ảnh vật phẩm và cửa OTA
+
+MVP dùng luồng Excel → ScriptableObject → `GameConfigSnapshot` và giữ nguyên hợp đồng `cai_rang_v3_3`. OTA (cập nhật động TrashTypes và ảnh 2D từ Admin/API) là phần mở rộng tùy chọn ở Tuần 11–13 nếu hoàn thành lõi sớm, hoặc đưa vào Hướng phát triển tương lai; **không** thuộc phạm vi bắt buộc và **không** thêm bảng DB Admin.
+
+Application định nghĩa hai interface trung gian:
+
+```csharp
+public interface IGameConfigProvider
+{
+    Task<GameConfigSnapshot> LoadAsync(CancellationToken ct = default);
+}
+
+public interface ITrashSpriteProvider
+{
+    Sprite GetSprite(string trashId);
+}
+```
+
+- `GameBootstrapper` lắp `LocalGameConfigProvider` và `LocalTrashSpriteProvider` trong giai đoạn chính. Hai lớp Local nằm ở Configuration, đọc ScriptableObject, chuyển sang `GameConfigSnapshot` bất biến và giữ ScriptableObject làm nguồn dự phòng offline.
+- `TrashFactory`, HUD, Kho và Đơn hàng chỉ nhận dữ liệu qua `IGameConfigProvider`, ảnh qua `ITrashSpriteProvider`; không đọc trực tiếp ScriptableObject hoặc `Resources`.
+- `ITrashSpriteProvider.GetSprite(trashId)` luôn trả về ảnh mặc định dự phòng (fallback sprite) khi thiếu ảnh, lỗi tải hoặc `trashId` không tồn tại. Fallback do provider giữ, không nằm trong Domain.
+- Khi bật OTA sau này, chỉ thêm `RemoteConfigProvider` và `RemoteTrashSpriteProvider` trong Infrastructure: tải JSON/PNG có phiên bản, kiểm tra hợp lệ rồi cache tại `Application.persistentDataPath`. Sau đó đổi chỗ khởi tạo tại Bootstrap; code gameplay, 7 `.asmdef` và `GameConfigSnapshot` không đổi.
+- OTA chỉ là kênh phân phối snapshot cùng cấu trúc; không thay hợp đồng Excel `cai_rang_v3_3`, không thêm endpoint/bảng Admin vào MVP và không bắt buộc triển khai trong 15 tuần.
 
 ## Luồng lệnh
 

@@ -165,7 +165,7 @@ Hệ thống gồm bốn thành phần chính:
 ### 2.5 Các ràng buộc về thực thi và thiết kế
 - **Nền tảng:** C# Unity 6 và ASP.NET Core 10.
 - **CSDL:** EF Core 10/Npgsql, migration PostgreSQL, Repository, DI và Options theo SDD.
-- **Prefab hướng dữ liệu:** ID, nhóm, Sprite và prefab dùng chung; workbook là nguồn thông số, công cụ nhập sẽ xây khi triển khai.
+- **Prefab hướng dữ liệu:** ID, nhóm, Sprite và prefab dùng chung; workbook là nguồn thông số, công cụ nhập sẽ xây khi triển khai. Gameplay/UI đọc cấu hình và ảnh qua `IGameConfigProvider`/`ITrashSpriteProvider`; ScriptableObject chỉ là nguồn Local của MVP, không bị đọc trực tiếp trong Components/Presentation.
 - **Mẫu thiết kế:** FSM, Component, Pool, Observer, Factory, Strategy; Singleton giới hạn cho hạ tầng dùng chung.
 - **Giao diện:** Pixel Art, phông đủ dấu và DOTween.
 - **Bảo mật:** Identity băm mật khẩu, access token ngắn hạn, refresh ngẫu nhiên lưu hash.
@@ -174,6 +174,7 @@ Hệ thống gồm bốn thành phần chính:
 ### 2.6 Các giả định và phụ thuộc
 - **Giả định:** Gameplay và lưu khách cục bộ; Internet dùng cho tài khoản, đồng bộ và hạng.
 - **Cấu hình thử:** cai_rang_v3_3 có Levels, TrashTypes, TrashPools, Waves, OrderBoards, OrderTemplates, OrderPools, OrderLines, Recipes, Upgrades, Bosses, Scoring, ImportRules. Giá trị có trạng thái Playtest.
+- **OTA:** Cập nhật động TrashTypes/ảnh 2D từ Admin/API là mở rộng tùy chọn Tuần 11–13 hoặc Hướng phát triển tương lai; không thuộc MVP, không thêm bảng DB Admin và không thay hợp đồng `cai_rang_v3_3`.
 - **Phụ thuộc:** Unity 6, DOTween, .NET 10 SDK, EF Core/Npgsql và tài khoản dịch vụ khi triển khai.
 - **Demo:** Sau triển khai cần truy cập từ ngoài mạng phát triển khi máy phát triển tắt.
 
@@ -494,7 +495,7 @@ Giá cơ sở sau khi trừ 8 vàng ép là 57 vàng/khối hữu cơ và 77 và
 
 ### 5.4 Các đặc điểm chất lượng phần mềm
 - **REQ-QUA-01 (Tính dễ bảo trì):** SOLID, Controller–Service–Repository ở Backend, Design Patterns Unity theo SDD.
-- **REQ-QUA-02 (Tính mở rộng):** Levels/bảng liên quan, Prefab dùng chung/ID ổn định.
+- **REQ-QUA-02 (Tính mở rộng):** Levels/bảng liên quan, Prefab dùng chung/ID ổn định. Cấu hình/ảnh vật phẩm đi qua `IGameConfigProvider`/`ITrashSpriteProvider` để có thể thay Local bằng Remote cho OTA mà không sửa gameplay.
 - **REQ-QUA-03:** Phiên bản cấu hình/checkpoint, nâng bản dữ liệu cũ hoặc báo lỗi rõ.
 - **REQ-QUA-04:** Tiếng Việt đủ dấu, trạng thái/giá/lỗi rõ, nhãn đi cùng màu.
 
@@ -538,6 +539,7 @@ Giá cơ sở sau khi trừ 8 vàng ép là 57 vàng/khối hữu cơ và 77 và
 - **REQ-REU-01:** Tay máy/NPC dùng chung kiểm tra đích/chỗ; Strategy Pattern cho xử lý đầu ra kho và kỹ năng đặc trưng của từng Boss vùng miền (`IBossSkillStrategy`).
 - **REQ-REU-02:** Module tương lai Waves/Inventory/Orders/Shop/Boss/Progress/Network/UI; Unity giữ gốc repo.
 - **REQ-REU-03:** ID màn liên kết pool rác/đơn/boss/sao cho mở rộng.
+- **REQ-REU-04:** `TrashTypeData` bất biến chỉ giữ `trashId` và thông số, không giữ `Sprite`; `ITrashSpriteProvider.GetSprite` luôn trả fallback khi thiếu ảnh/lỗi tải. OTA dùng lại provider, không đổi 7 assembly hay code gameplay.
 
 ---
 

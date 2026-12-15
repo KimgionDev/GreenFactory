@@ -16,7 +16,7 @@ Mỗi thư mục dưới Assets/Scripts dùng namespace và asmdef GreenFactory.
 |---|---|---|
 | Domain | Không | LevelSession, WaveStateMachine, Inventory, OrderBoard, Worker, BossAttempt. C# thuần. Giữ `GameConfigSnapshot`/`TrashTypeData` bất biến; `TrashTypeData` chỉ có `trashId` và thông số, không chứa `UnityEngine.Sprite` |
 | Application | Domain | Command, use case và các interface `IClock`, `ICheckpointStore`, `IGameApi`, `IRandomSource`, `IGameConfigProvider`, `ITrashSpriteProvider` |
-| Configuration | Domain | Chuyển ScriptableObject thành `GameConfigSnapshot` của Domain. Là bộ dữ liệu gốc và nguồn dự phòng offline; cài `LocalGameConfigProvider`/`LocalTrashSpriteProvider` |
+| Configuration | Application, Domain | Chuyển ScriptableObject thành `GameConfigSnapshot` của Domain. Là bộ dữ liệu gốc và nguồn dự phòng offline; cài `LocalGameConfigProvider`/`LocalTrashSpriteProvider` |
 | Infrastructure | Application, Domain | Adapter lưu JSON, HTTP và hàng đợi theo tài khoản. Chỗ dự kiến đặt `RemoteConfigProvider`/`RemoteTrashSpriteProvider` nếu bật OTA |
 | Components | Application, Domain | Pool, collider, input, chuyển động và hiển thị vật thể. Chỉ lấy dữ liệu/ảnh qua provider, không đọc trực tiếp ScriptableObject hay Resources |
 | Presentation | Application, Domain | MVP cho HUD, kho, cửa hàng và hạng. View nhận input, Presenter đọc trạng thái qua sự kiện; chỉ lấy dữ liệu/ảnh qua provider |

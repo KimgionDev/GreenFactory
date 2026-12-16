@@ -10,7 +10,7 @@
 **Giảng viên hướng dẫn:** [Chưa xác nhận]
 
 **Trường CNTT&TT – Đại học Cần Thơ**
-**Ngày rà soát:** 09/12/2026
+**Ngày rà soát:** 17/12/2026
 
 ---
 
@@ -46,6 +46,7 @@
    4.9 Cutscene & Hướng dẫn
    4.10 Lưu và tải tiến trình tự động
    4.11 Menu và Cài đặt
+   4.12 Camera AI (Rác tự tạo) & Chế độ Free Play
 5. Các yêu cầu phi chức năng
    5.1 Yêu cầu thực thi
    5.2 Yêu cầu an toàn
@@ -73,6 +74,7 @@
 | Nguyễn Ngọc Đức Phát | 17/11/2026 | Giữ bố cục gốc, cập nhật vòng chơi ngẫu nhiên, kho, đơn, boss, lưu/xếp hạng và Render–Neon theo cai_rang_v3_2. | **3.2** |
 | Nguyễn Ngọc Đức Phát | 06/12/2026 | Chốt quy tắc chơi thử, kiến trúc Unity và kế hoạch kiểm thử. | **3.3** |
 | Nguyễn Ngọc Đức Phát | 09/12/2026 | Hiệu chỉnh cân bằng sau Playtest Web Prototype: tốc băng 0,8× (15s/17,5s), nghỉ thường 16s, hạn Boss 120s, thêm nâng cấp `conveyor_control`. | **3.3** |
+| Nguyễn Ngọc Đức Phát | 17/12/2026 | Bổ sung đặc tả tính năng Camera AI (Rác tự tạo) trong chế độ Free Play, quyền Android Camera/Photo Picker, bảo mật API Key Backend và hành vi ngoại tuyến theo D8. | **3.3** |
 
 Các phiên bản trước ghi lịch sử thay đổi. Yêu cầu hiện hành theo phiên bản 3.3 dưới đây.
 
@@ -211,6 +213,7 @@ Hệ thống gồm bốn thành phần chính:
 - **REQ-HW-01:** Chuột và Esc cho kiểm thử Editor/PC.
 - **REQ-HW-02:** Cảm ứng Android hỗ trợ kéo và tap, kiểm soát chủ giữ để hai đầu vào không lấy cùng món.
 - **REQ-HW-03:** Loa/tai nghe BGM/SFX, rung theo thiết bị và cài đặt.
+- **REQ-HW-04:** Camera và Thư viện ảnh Android cho tính năng Camera AI: xin quyền runtime `CAMERA` khi dùng `NativeCamera` và sử dụng Android Photo Picker / quyền đọc ảnh tương ứng khi dùng `NativeGallery`. Nếu người chơi từ chối quyền, hiển thị lý do rõ ràng và không làm gián đoạn gameplay chính.
 
 ### 3.3 Giao tiếp phần mềm
 - **REQ-SW-01:** Unity 6 URP 2D, UnityWebRequest/bất đồng bộ và DOTween.
@@ -470,6 +473,27 @@ Giá cơ sở sau khi trừ 8 vàng ép là 57 vàng/khối hữu cơ và 77 và
 - **REQ-SET-03:** Icon mắt hiện/ẩn; Ghi nhớ chỉ lưu tên; khôi phục mật khẩu ngoài MVP.
 - **REQ-SET-04:** Pause che kín sân chơi, dừng băng và đồng hồ DurationMs. Nếu thoát hoặc ứng dụng bị kill giữa trận, lần mở lại tính thua lượt, trở về vòng thường từ checkpoint đã trừ 300 trước trận, không thu thêm phí.
 
+### 4.12 Camera AI (Rác tự tạo) & Chế độ Free Play
+| Thuộc tính | Mô tả |
+|:-----------|:------|
+| **Tên tính năng** | Camera AI (Rác tự tạo) & Chế độ Free Play |
+| **Mức độ cần thiết** | Trung bình (Should — triển khai Tuần 11–13 sau lõi offline và Backend cơ bản) |
+| **Tác nhân** | Người chơi (đã đăng nhập), Backend ASP.NET Core 10, Dịch vụ AI (Gemini, Cloudflare) & Supabase Storage |
+| **Mô tả** | Cho phép người chơi chụp ảnh rác thật hoặc chọn từ thư viện để Backend dùng AI phân loại vào 3 nhóm chuẩn, vẽ lại thành sprite pixel art 32×32 và đưa vào chế độ Free Play. |
+| **Điều kiện tiên quyết** | Đã đăng nhập tài khoản (Bearer JWT), có kết nối mạng khi tạo/xóa, dưới 5 món rác tự tạo và còn lượt AI trong ngày (`< 10`). |
+| **Luồng sự kiện** | 1. Mở giao diện quản lý Camera AI (danh sách tối đa 5 ô).<br>2. Chọn **Chụp ảnh** (`NativeCamera`) hoặc **Chọn từ thư viện** (`NativeGallery`).<br>3. Unity nén ảnh về JPG tối đa `512 px` rồi gửi `POST /api/v1/me/custom-trash`.<br>4. Backend kiểm tra ảnh `<= 2 MB`, số món `< 5`, lượt AI `< 10/ngày`; chạy pipeline 4 bước (Gemini phân tích JSON → Cloudflare `flux-1-schnell` vẽ pixel art nền trắng → `SixLabors.ImageSharp` 4.0 xóa nền BFS, Auto-Crop, 32×32, Indexed PNG 8-bit → upload Supabase Storage & lưu DB `UserCustomTrash`).<br>5. Client hiện popup kết quả (sprite 32×32, `displayName`, `category`) với 2 nút **Xong** và **Xóa**, đồng thời cache PNG + metadata tại `Application.persistentDataPath`.<br>6. Khi vào **Free Play**, hệ thống trộn 20% rác tự tạo / 80% rác mặc định (nếu tài khoản có 1–5 món). |
+| **Luồng thay thế** | [A1] Xóa rác tự tạo từ popup kết quả hoặc danh sách 5 ô qua `DELETE /api/v1/me/custom-trash/{id}` (xóa đồng thời DB, Supabase Storage và cache cục bộ).<br>[A2] Ngoại tuyến: vẫn chơi Free Play bằng rác đã cache cục bộ; khóa nút **Camera AI** và **Xóa** kèm thông báo *"Cần kết nối mạng"*. |
+| **Ngoại lệ** | Ảnh không phải rác (`NOT_TRASH`), ảnh không an toàn (`UNSAFE_IMAGE`), vượt quá 2 MB, đủ 5 món (`CUSTOM_TRASH_LIMIT_REACHED`), hết 10 lượt/ngày (`DAILY_LIMIT_REACHED`), hoặc dịch vụ AI quá tải (`AI_BUSY` — không trừ lượt). |
+| **Các yêu cầu chức năng** | REQ-AI-01 đến REQ-AI-07 dưới đây. |
+
+- **REQ-AI-01 (Tách biệt chế độ):** Rác tự tạo chỉ chạy trong chế độ **Free Play**, tách hẳn khỏi **Ranked** và không tính vào bảng xếp hạng.
+- **REQ-AI-02 (Nhóm rác & cân bằng):** Khóa cứng 3 nhóm `category` (`OrdinalCaseSensitive`) theo `cai_rang_v3_3`: `Organic`, `Recyclable`, `Hazardous`. Trong Free Play, khi tài khoản có `1–5` món rác tự tạo, tỷ lệ xuất hiện là **20% rác tự tạo / 80% rác mặc định**, giữ nguyên tỷ lệ phân bổ 3 nhóm rác của màn và dùng chung điểm số, tốc độ băng chuyền, kho/ép/bán/xử lý với rác mặc định cùng nhóm.
+- **REQ-AI-03 (Giới hạn số lượng & chống spam):** Tối đa **5 món/tài khoản** (đủ 5 món khóa nút thêm mới, yêu cầu xóa bớt 1 món cũ) và tối đa **10 lượt gọi AI/tài khoản/ngày**. Kiểm tra ảnh `<= 2 MB`, số món và hạn mức ngày tại Backend trước khi gọi AI. Khi gặp lỗi/quá tải AI (`AI_BUSY`), **không** trừ vào hạn mức 10 lượt/ngày.
+- **REQ-AI-04 (Nguồn ảnh & tiền xử lý Client):** Hỗ trợ Camera trực tiếp (`NativeCamera`) và Thư viện (`NativeGallery`); Unity tự nén ảnh về JPG tối đa `512 px` trước khi gửi.
+- **REQ-AI-05 (Xác nhận & ngoài phạm vi):** Popup kết quả hiển thị sprite 32×32 (`Texture2D.LoadImage`, `FilterMode.Point`, PPU = 32), `displayName`, `category` kèm 2 nút **Xong** và **Xóa**. Không cho người chơi tự sửa `category`, không chỉnh ảnh thủ công và không chia sẻ rác tự tạo giữa các tài khoản.
+- **REQ-AI-06 (Xóa đồng bộ):** `DELETE /api/v1/me/custom-trash/{id}` xóa đồng thời bản ghi `UserCustomTrash` trong PostgreSQL và file PNG tương ứng trên Supabase Storage.
+- **REQ-AI-07 (Cache & ngoại tuyến):** Lưu bản sao PNG và metadata tại `Application.persistentDataPath` theo tài khoản. Khi mất mạng, người chơi vẫn vào Free Play với các món đã cache; khóa nút **Camera AI** và nút **Xóa** kèm thông báo *"Cần kết nối mạng"*.
+
 ---
 
 ## 5. Các yêu cầu phi chức năng
@@ -492,6 +516,7 @@ Giá cơ sở sau khi trừ 8 vàng ép là 57 vàng/khối hữu cơ và 77 và
 - **REQ-SEC-03:** Unity REST HTTPS, API kiểm tra chủ checkpoint/kết quả.
 - **REQ-SEC-04:** Giới hạn request nhạy cảm, JSON, phân trang và phạm vi dữ liệu.
 - **REQ-SEC-05:** Prototype tin gameplay Client sau kiểm tra cơ bản; hàng mua thật tham gia hạng cần chốt nếu tích hợp.
+- **REQ-SEC-06 (Bảo mật khóa API Camera AI):** Toàn bộ khóa API của dịch vụ bên thứ ba (**Gemini API**, **Cloudflare Workers AI**, **Supabase Storage**) chỉ lưu tại Backend ASP.NET Core 10 (`dotnet user-secrets` trên máy cá nhân, `Environment Variables` trên Render); tuyệt đối không nhúng vào Unity Client, APK, mã nguồn công khai hay log.
 
 ### 5.4 Các đặc điểm chất lượng phần mềm
 - **REQ-QUA-01 (Tính dễ bảo trì):** SOLID, Controller–Service–Repository ở Backend, Design Patterns Unity theo SDD.
@@ -661,6 +686,8 @@ erDiagram
     User ||--o| UserSave : "lưu tiến trình"
     UserSave ||--o{ SaveReceipt : "ghi biên nhận"
     User ||--o{ LevelResult : "nộp kết quả"
+    User ||--o{ UserCustomTrash : "tạo tối đa 5 món"
+    User ||--o{ UserAiDailyQuota : "đếm lượt AI theo ngày"
     Level ||--o{ LevelConfig : "có cấu hình"
     LevelConfig ||--o{ LevelResult : "thẩm định"
 
@@ -716,6 +743,21 @@ erDiagram
         jsonb ValidationSummary
         boolean IsRankEligible
         timestamptz ReceivedAt
+    }
+    UserCustomTrash {
+        uuid Id PK
+        uuid UserId FK
+        text DisplayName
+        text Category
+        text ImageUrl
+        text StoragePath
+        timestamptz CreatedAt
+    }
+    UserAiDailyQuota {
+        uuid UserId PK,FK
+        date UsageDateUtc PK
+        int UsedCount
+        timestamptz UpdatedAt
     }
 ```
 

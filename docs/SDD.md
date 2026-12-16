@@ -10,7 +10,7 @@
 **Giảng viên hướng dẫn:** [Chưa xác nhận]
 
 **Trường CNTT&TT – Đại học Cần Thơ**
-**Ngày rà soát:** 15/12/2026
+**Ngày rà soát:** 17/12/2026
 
 ---
 
@@ -38,6 +38,7 @@
 | Nguyễn Ngọc Đức Phát | 06/12/2026 | Chốt quy tắc chơi thử, kiến trúc Unity và kế hoạch kiểm thử. | **3.3** |
 | Nguyễn Ngọc Đức Phát | 10/12/2026 | Đồng bộ cân bằng Playtest Web Prototype (nhịp 16s, 15s/17,5s, `conveyor_control`, `hyacinth_bin_bind`), đặt tên PascalCase cho CSDL (`User`, `UserSave`...) và biên `ValidationSummary`. | **3.3** |
 | Nguyễn Ngọc Đức Phát | 15/12/2026 | Bổ sung Provider cấu hình/ảnh vật phẩm để chừa sẵn OTA; giữ nguyên luồng Excel → ScriptableObject và hợp đồng `cai_rang_v3_3` cho MVP. | **3.3** |
+| Nguyễn Ngọc Đức Phát | 17/12/2026 | Bổ sung thiết kế Camera AI (Rác tự tạo): bảng `UserCustomTrash`, `UserAiDailyQuota`, luồng Backend 4 bước (Gemini, Cloudflare Workers AI, `SixLabors.ImageSharp` 4.0, Supabase Storage) và ERD theo D8. | **3.3** |
 
 ---
 
@@ -173,29 +174,35 @@ flowchart TD
         C2[SaveController]
         C3[ResultsController]
         C4[LeaderboardController]
+        C5[CustomTrashController]
     end
     subgraph Services [Services Layer]
         S1[AuthService - Identity]
         S2[SaveService]
         S3[ResultValidationService]
         S4[LeaderboardService]
+        S5[CustomTrashService - Gemini / Cloudflare / ImageSharp / Supabase]
     end
     subgraph Repositories [Repositories Layer]
         R1[UserSessionRepository]
         R2[UserSaveRepository]
         R3[LevelResultRepository]
         R4[LevelConfigRepository]
+        R5[UserCustomTrashRepository]
     end
     subgraph Data [Data Layer]
         D1[GreenFactoryDbContext]
         D2[Migrations và Fluent API]
     end
     DB[(PostgreSQL)]
+    Storage[(Supabase Storage)]
     C1 --> S1 --> R1 --> D1
     C2 --> S2 --> R2 --> D1
     C3 --> S3 --> R3 --> D1
     S3 --> R4 --> D1
     C4 --> S4 --> R3
+    C5 --> S5 --> R5 --> D1
+    S5 --> Storage
     D2 --> D1 --> DB
 ```
 
@@ -430,6 +437,29 @@ Quy tắc kiện/vật phẩm đầy đủ do dịch vụ thẩm định triển
 
 Dọn định kỳ SaveReceipt theo CreatedAt quá 30 ngày. Dọn UserSession khi phiên đã hết hạn hoặc bị thu hồi quá 30 ngày, theo ExpiresAt hoặc RevokedAt.
 
+**7a. Bảng `"UserCustomTrash"` (Entity `UserCustomTrash`):** Metadata rác tự tạo của từng tài khoản (tối đa 5 món/tài khoản, chỉ dùng cho chế độ Free Play).
+
+| Thuộc tính  | Kiểu        | Ràng buộc                                                  | Mô tả                                                    |
+| :---------- | :---------- | :--------------------------------------------------------- | :------------------------------------------------------- |
+| Id          | uuid        | PK                                                         | Định danh rác tự tạo (`custom_<id>` khi ánh xạ sang client). |
+| UserId      | uuid        | NOT NULL, FK User.Id, CASCADE DELETE                       | Chủ sở hữu; không chia sẻ giữa các tài khoản.            |
+| DisplayName | text        | NOT NULL, dài 1–80                                         | Tên hiển thị tiếng Việt do Gemini trả về.                |
+| Category    | text        | NOT NULL, CHECK IN (`'Organic'`, `'Recyclable'`, `'Hazardous'`) | Nhóm rác chuẩn `OrdinalCaseSensitive` theo `cai_rang_v3_3`. |
+| ImageUrl    | text        | NOT NULL                                                   | Đường dẫn tải file PNG 32×32 trên Supabase Storage.      |
+| StoragePath | text        | NOT NULL                                                   | Đường dẫn khóa đối tượng trên Supabase Storage (`{UserId}/{Id}.png`) để xóa đồng bộ. |
+| CreatedAt   | timestamptz | NOT NULL, default now()                                    | Thời điểm tạo (UTC).                                     |
+
+Chỉ mục `UserCustomTrash_UserId_CreatedAt` hỗ trợ đọc nhanh danh sách tối đa 5 món theo tài khoản. Dịch vụ khóa dòng `User` (hoặc transaction tuần tự hóa theo `UserId`) khi thêm mới để đảm bảo không vượt quá 5 bản ghi/tài khoản.
+
+**7b. Bảng `"UserAiDailyQuota"` (Entity `UserAiDailyQuota`):** Đếm số lượt gọi AI chống spam theo tài khoản và ngày UTC (tối đa 10 lượt/ngày).
+
+| Thuộc tính   | Kiểu        | Ràng buộc                            | Mô tả                                                     |
+| :----------- | :---------- | :----------------------------------- | :-------------------------------------------------------- |
+| UserId       | uuid        | PK ghép, FK User.Id, CASCADE DELETE  | Chủ tài khoản.                                            |
+| UsageDateUtc | date        | PK ghép                              | Ngày UTC (`YYYY-MM-DD`).                                  |
+| UsedCount    | integer     | NOT NULL, 0–10                       | Số lượt gọi AI đã tính trong ngày (không cộng khi `AI_BUSY`). |
+| UpdatedAt    | timestamptz | NOT NULL, default now()              | Thời điểm cập nhật gần nhất.                              |
+
 **8. View `"LevelLeaderboard"` và chỉ mục:** Chọn nguyên dòng tốt nhất mỗi `(LevelId, UserId)` trong IsRankEligible=true, theo sao giảm, DurationMs tăng, ReceivedAt tăng, AttemptId tăng. Sau đó đánh hạng mỗi màn theo sao giảm, DurationMs tăng, ReceivedAt tăng, UserId tăng. Trả LevelId, UserId, AttemptId, ConfigVersion, Stars, DurationMs, RankPosition. API lọc màn và ORDER BY RankPosition trước phân trang. Chỉ mục partial `LevelResult_BestEligible` hỗ trợ truy vấn; `UserSession_UserId` hỗ trợ tra phiên.
 
 **9. Dữ liệu Unity và checkpoint:**
@@ -589,6 +619,8 @@ erDiagram
     User ||--o| UserSave : "lưu tiến trình"
     UserSave ||--o{ SaveReceipt : "ghi biên nhận"
     User ||--o{ LevelResult : "nộp kết quả"
+    User ||--o{ UserCustomTrash : "tạo tối đa 5 món"
+    User ||--o{ UserAiDailyQuota : "đếm lượt AI theo ngày"
     Level ||--o{ LevelConfig : "có cấu hình"
     LevelConfig ||--o{ LevelResult : "thẩm định"
 
@@ -644,6 +676,21 @@ erDiagram
         jsonb ValidationSummary
         boolean IsRankEligible
         timestamptz ReceivedAt
+    }
+    UserCustomTrash {
+        uuid Id PK
+        uuid UserId FK
+        text DisplayName
+        text Category
+        text ImageUrl
+        text StoragePath
+        timestamptz CreatedAt
+    }
+    UserAiDailyQuota {
+        uuid UserId PK,FK
+        date UsageDateUtc PK
+        int UsedCount
+        timestamptz UpdatedAt
     }
 ```
 
@@ -727,6 +774,9 @@ DTO request/response của các endpoint ASP.NET Core 10 là C# `record` trong `
 | PUT /api/v1/me/save                      | RequestID, expectedRevision, checkpoint; ghi nguyên tử. |
 | POST /api/v1/levels/{levelId}/results    | AttemptId, configVersion, score, durationMs, tóm tắt.   |
 | GET /api/v1/levels/{levelId}/leaderboard | Phân trang theo màn.                                    |
+| GET /api/v1/me/custom-trash              | Danh sách tối đa 5 món rác tự tạo và lượt AI trong ngày. |
+| POST /api/v1/me/custom-trash             | Ảnh JPG (`<= 2 MB`), chạy pipeline AI 4 bước, lưu DB/Storage. |
+| DELETE /api/v1/me/custom-trash/{id}      | Xóa đồng thời bản ghi `UserCustomTrash` và file Supabase Storage. |
 
 400 cho cấu trúc/ràng buộc sai,401 thiếu xác thực,409 xung đột revision/ID khác nội dung. Log ghi ID và loại lỗi, không password/token/chuỗi kết nối. Backend phải đăng ký v3_3 trước nhận kết quả tương ứng.
 
@@ -738,6 +788,19 @@ DTO request/response của các endpoint ASP.NET Core 10 là C# `record` trong `
 - UI 9-slice, TextMeshPro đủ dấu Việt. Âm lượng/rung lưu thiết bị, cập nhật ngay. Phase không hợp lệ khóa nút giao dịch và kiểm tra lại trong handler.
 - Thắng hiện sao/thời gian, đánh dấu hoàn thành cục bộ; trạng thái gửi hạng riêng. Cutscene thắng đầu tiên thêm sau core loop, không chờ API.
 - Lỗi mạng/xung đột giải thích bằng ngôn ngữ người chơi. Khi Pause, che kín sân chơi. Khôi phục sau khi ứng dụng bị đóng theo mục 5.4.
+
+### 5.8 Chức năng Camera AI (Rác tự tạo) & Tích hợp Supabase Storage
+
+- **Bảo mật khóa API:** Toàn bộ khóa API của **Gemini API**, **Cloudflare Workers AI** và **Supabase Storage** chỉ được nạp qua `Options Pattern` từ `dotnet user-secrets` (máy dev) hoặc `Environment Variables` (Render); tuyệt đối không lưu trong Unity Client/APK hay ghi vào log.
+- **Kiểm tra trước khi gọi AI (`POST /api/v1/me/custom-trash`):** Lấy `UserId` từ Bearer JWT. Kiểm tra đầu vào `multipart/form-data`: từ chối file vượt quá `2 MB` (`400 INVALID_INPUT`). Truy vấn `"UserCustomTrash"` xác nhận tài khoản có `< 5` món (nếu đủ 5 trả `409 CUSTOM_TRASH_LIMIT_REACHED`) và truy vấn `"UserAiDailyQuota"` cho ngày UTC hiện tại xác nhận `UsedCount < 10` (nếu hết lượt trả `429 DAILY_LIMIT_REACHED`).
+- **Luồng Backend 4 bước (trọn trong 1 API call):**
+  1. **Bước 1 — Phân tích ảnh (Gemini API Free Tier):** Gọi `gemini-3.5-flash-lite` (dự phòng tuần tự `gemini-3.6-flash` và `gemini-3.8-flash` khi gặp HTTP `503`/`429` hoặc timeout). Dùng `responseSchema` ép trả về JSON chặt chẽ gồm `isTrash` (bool), `isSafe` (bool), `displayName` (string), `category` (enum `OrdinalCaseSensitive`: `Organic`, `Recyclable`, `Hazardous`) và `imagePrompt` (string). Nếu `isSafe = false` → dừng ngay, cộng 1 lượt vào `UserAiDailyQuota` và trả `400 UNSAFE_IMAGE`; nếu `isTrash = false` → dừng ngay, cộng 1 lượt và trả `400 NOT_TRASH`.
+  2. **Bước 2 — Vẽ sprite 2D (Cloudflare Workers AI):** Gửi `imagePrompt` tới mô hình `flux-1-schnell` yêu cầu vẽ sprite phong cách pixel art vật phẩm đơn trên nền trắng.
+  3. **Bước 3 — Xử lý ảnh tại Backend (`SixLabors.ImageSharp` 4.0):** Thực hiện tuần tự trên bộ nhớ: (a) thuật toán BFS loang từ 4 viền ảnh để xóa nền trắng và vùng bóng xám liền kề thành trong suốt; (b) Auto-Crop cắt gọn viền trong suốt thừa; (c) resize về đúng **32×32 px**; (d) nén Indexed PNG 8-bit bằng `HexadecatreeQuantizer` với `MaxColors = 32` và `Dither = null`.
+  4. **Bước 4 — Lưu trữ (Supabase Storage & PostgreSQL Neon):** Upload file PNG lên bucket Supabase Storage theo đường dẫn `{UserId}/{Id}.png`; trong transaction PostgreSQL, chèn bản ghi vào `"UserCustomTrash"` (`Id`, `UserId`, `DisplayName`, `Category`, `ImageUrl`, `StoragePath`, `CreatedAt`) và tăng `"UserAiDailyQuota"."UsedCount"` thêm `1`. Trả HTTP `201` kèm đối tượng rác vừa tạo.
+- **Chính sách lỗi dịch vụ AI:** Nếu cả chuỗi model Gemini hoặc Cloudflare Workers AI trả lỗi/quá tải/timeout, Backend trả `503 AI_BUSY` (`ProblemDetails`) và **không** cộng vào `"UserAiDailyQuota"."UsedCount"`.
+- **Xóa đồng bộ (`DELETE /api/v1/me/custom-trash/{id}`):** Xác nhận bản ghi thuộc `UserId` đang đăng nhập; xóa đồng thời file tại `StoragePath` trên Supabase Storage và bản ghi trong `"UserCustomTrash"`, trả `204 No Content`.
+- **Tách biệt Free Play & Ranked:** Rác tự tạo chỉ được nạp vào pool khi người chơi chọn **Free Play** (tỷ lệ 20% rác tự tạo / 80% rác mặc định nếu có 1–5 món, giữ nguyên tỷ lệ phân bổ 3 nhóm rác của màn và dùng chung cơ chế điểm/băng chuyền/kho/ép/bán/xử lý). Chế độ **Ranked** luôn bỏ qua danh sách rác tự tạo và không cho phép gửi kết quả Free Play lên bảng xếp hạng.
 
 ---
 

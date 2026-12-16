@@ -97,6 +97,14 @@ Mỗi tuần dự kiến 5 ngày. Hai ngày đầu viết ca thử và logic, ha
 - [ ] Ngày 3–4 • Sửa theo số đo, đo lại cùng seed. Thử mạng ngoài, API nguội và lỗi đồng bộ. Đo T21–22 trước và sau tối ưu.
 - [ ] Ngày 5 • Lưu bảng đo và danh sách lỗi theo mức độ. T15.
 
+## Giai đoạn bổ sung • Camera AI (Rác tự tạo) • Tuần 11–13
+
+Triển khai theo [D8](DECISIONS.md) **sau khi hoàn tất lõi offline (Tuần 1–9) và Backend cơ bản (Tuần 10–11)** để không ảnh hưởng tiến độ lõi Cái Răng, chế độ Ranked, thông số `cai_rang_v3_3` và cấu trúc 7 `.asmdef`:
+
+- [ ] Tuần 11 (cuối tuần) • Backend dữ liệu & cấu hình: bổ sung migration EF Core cho bảng `"UserCustomTrash"` và `"UserAiDailyQuota"` (PascalCase); cấu hình API Key Gemini, Cloudflare Workers AI, Supabase Storage qua `dotnet user-secrets` (dev) và `Environment Variables` (Render).
+- [ ] Tuần 12 • Backend pipeline 4 bước & API: triển khai `CustomTrashController` (`GET/POST /api/v1/me/custom-trash`, `DELETE /api/v1/me/custom-trash/{id}`), `CustomTrashService` (kiểm tra `<= 2 MB`, `< 5` món, `< 10` lượt/ngày; Gemini `gemini-3.5-flash-lite` + fallback `gemini-3.6-flash`/`gemini-3.8-flash` với `responseSchema`; Cloudflare `flux-1-schnell`; `SixLabors.ImageSharp` 4.0 BFS xóa nền → Auto-Crop → 32×32 → Indexed PNG 8-bit `HexadecatreeQuantizer`, `MaxColors = 32`, `Dither = null`; upload/xóa đồng bộ Supabase Storage) và mã lỗi `NOT_TRASH`, `UNSAFE_IMAGE`, `CUSTOM_TRASH_LIMIT_REACHED`, `DAILY_LIMIT_REACHED`, `AI_BUSY`. Chạy test Backend `T26–T29`.
+- [ ] Tuần 13 • Unity Client, UI Free Play & ngoại tuyến: tích hợp `NativeCamera`/`NativeGallery` (nén JPG `<= 512 px`), `CustomTrashCacheStore` (`Application.persistentDataPath`) và `CompositeTrashSpriteProvider` (`Texture2D.LoadImage`, `FilterMode.Point`, PPU 32) tại `Infrastructure` qua `ITrashSpriteProvider`; dựng danh sách 5 ô, trạng thái chờ AI, popup **Xong / Xóa**, tách hẳn Free Play (20%/80%) khỏi Ranked và khóa nút khi offline (*"Cần kết nối mạng"*). Chạy kiểm thử hồi quy `T25`, `T29`, `T30`.
+
 ## Tuần 14 • P11 • Bản ứng viên
 
 - [ ] Ngày 1–2 • Đóng phiên bản (`code freeze`), kiểm tra quyền tài nguyên, ký APK, cài sạch và chạy hồi quy T01–T22; xử lý lỗi chặn (nếu có) và ghi mã build cùng kết quả thử độc lập.

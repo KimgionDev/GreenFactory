@@ -17,7 +17,7 @@ Mỗi thư mục dưới Assets/Scripts dùng namespace và asmdef GreenFactory.
 | Domain | Không | LevelSession, WaveStateMachine, Inventory, OrderBoard, Worker, BossAttempt. C# thuần. Giữ `GameConfigSnapshot`/`TrashTypeData` bất biến; `TrashTypeData` chỉ có `trashId` và thông số, không chứa `UnityEngine.Sprite` |
 | Application | Domain | Command, use case và các interface `IClock`, `ICheckpointStore`, `IGameApi`, `IRandomSource`, `IGameConfigProvider`, `ITrashSpriteProvider` |
 | Configuration | Application, Domain | Chuyển ScriptableObject thành `GameConfigSnapshot` của Domain. Là bộ dữ liệu gốc và nguồn dự phòng offline; cài `LocalGameConfigProvider`/`LocalTrashSpriteProvider` |
-| Infrastructure | Application, Domain | Adapter lưu JSON, HTTP và hàng đợi theo tài khoản. Chỗ dự kiến đặt `RemoteConfigProvider`/`RemoteTrashSpriteProvider` nếu bật OTA |
+| Infrastructure | Application, Domain | Adapter lưu JSON, HTTP, hàng đợi theo tài khoản và cache/nạp ảnh Camera AI (`Application.persistentDataPath`). Chỗ dự kiến đặt `RemoteConfigProvider`/`RemoteTrashSpriteProvider` nếu bật OTA |
 | Components | Application, Domain | Pool, collider, input, chuyển động và hiển thị vật thể. Chỉ lấy dữ liệu/ảnh qua provider, không đọc trực tiếp ScriptableObject hay Resources |
 | Presentation | Application, Domain | MVP cho HUD, kho, cửa hàng và hạng. View nhận input, Presenter đọc trạng thái qua sự kiện; chỉ lấy dữ liệu/ảnh qua provider |
 | Bootstrap | Các module trên | Ghép phụ thuộc và quản lý scene. MVP lắp bản Local; khi bật OTA chỉ đổi chỗ khởi tạo sang provider Remote |
@@ -47,6 +47,18 @@ public interface ITrashSpriteProvider
 - `ITrashSpriteProvider.GetSprite(trashId)` luôn trả về ảnh mặc định dự phòng (fallback sprite) khi thiếu ảnh, lỗi tải hoặc `trashId` không tồn tại. Fallback do provider giữ, không nằm trong Domain.
 - Khi bật OTA sau này, chỉ thêm `RemoteConfigProvider` và `RemoteTrashSpriteProvider` trong Infrastructure: tải JSON/PNG có phiên bản, kiểm tra hợp lệ rồi cache tại `Application.persistentDataPath`. Sau đó đổi chỗ khởi tạo tại Bootstrap; code gameplay, 7 `.asmdef` và `GameConfigSnapshot` không đổi.
 - OTA chỉ là kênh phân phối snapshot cùng cấu trúc; không thay hợp đồng Excel `cai_rang_v3_3`, không thêm endpoint/bảng Admin vào MVP và không bắt buộc triển khai trong 15 tuần.
+
+## Tích hợp Camera AI (Rác tự tạo) qua Infrastructure
+
+Theo [D8](DECISIONS.md), Camera AI dùng lại đúng hợp đồng `ITrashSpriteProvider` và kiến trúc 7 `.asmdef` hiện có — **không** thêm assembly mới và **không** đưa `UnityEngine.Sprite` vào `Domain`:
+
+- **Domain & Application:** `Domain` giữ nguyên C# thuần (`noEngineReferences: true`), chỉ nhận metadata bất biến của rác tự tạo (`id`, `displayName`, `category` thuộc `Organic`/`Recyclable`/`Hazardous`). `Application` định nghĩa interface dịch vụ/lưu cache (`ICustomTrashService`, `ICustomTrashCacheStore`) bên cạnh `ITrashSpriteProvider.GetSprite(string trashId)`.
+- **Infrastructure — Nạp & cache sprite cục bộ:**
+  - `CustomTrashCacheStore` lưu bản sao file PNG 32×32 và tệp metadata JSON theo `userId` trong `Application.persistentDataPath` (Internal storage theo [D6](DECISIONS.md)).
+  - `CompositeTrashSpriteProvider` (nằm trong `Infrastructure`, bọc `LocalTrashSpriteProvider`) tra ảnh mặc định từ `LocalTrashSpriteProvider` và ảnh rác tự tạo từ cache cục bộ bằng `Texture2D.LoadImage` với `FilterMode.Point` và `PPU = 32` (`Sprite.Create(..., pixelsPerUnit: 32f)`). Nếu file PNG thiếu hoặc hỏng, vẫn trả fallback sprite chuẩn để không làm gián đoạn Free Play.
+  - Adapter chọn ảnh bọc `NativeCamera` (Camera trực tiếp) và `NativeGallery` (Thư viện), tự nén ảnh về JPG tối đa `512 px` trước khi gửi `POST /api/v1/me/custom-trash`.
+- **Bootstrap & Tách biệt chế độ:** `GameBootstrapper` lắp `CompositeTrashSpriteProvider` cho `ITrashSpriteProvider`; `TrashFactory`, HUD, Kho và Đơn hàng giữ nguyên không phải sửa code hiển thị. Khi vào **Free Play**, phiên chơi nạp danh sách rác tự tạo từ cache (tỷ lệ 20% rác tự tạo / 80% rác mặc định khi có 1–5 món, giữ nguyên tỷ lệ 3 nhóm); khi vào **Ranked**, phiên chơi bỏ qua hoàn toàn rác tự tạo.
+- **Ngoại tuyến:** Khi mất mạng, `CompositeTrashSpriteProvider` và `CustomTrashCacheStore` vẫn đọc PNG + metadata từ `Application.persistentDataPath` để người chơi vào Free Play bình thường; tầng Presentation khóa nút **Camera AI** và **Xóa** kèm thông báo *"Cần kết nối mạng"*.
 
 ## Luồng lệnh
 

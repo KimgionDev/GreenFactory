@@ -4,7 +4,7 @@
 
 **Tác giả:** Nguyễn Ngọc Đức Phát — B2303840  
 **Đơn vị:** Trường CNTT&TT – Đại học Cần Thơ  
-**Phiên bản 3.3** · Rà soát 09/12/2026
+**Phiên bản 3.3** · Rà soát 17/12/2026
 
 ## 1. Tổng quan
 
@@ -60,6 +60,16 @@ Người chơi là kỹ sư trưởng kiêm công nhân tại trạm. Intro ng�
 
 Thắng mở màn tiếp theo nếu nội dung đó đã được triển khai. Trong demo, đánh dấu Cái Răng hoàn thành và hiển thị kết quả. Mỗi màn có ngưỡng điểm ba sao riêng. Bảng xếp hạng lấy số sao và thời gian từ **cùng một lượt thắng**. Thời gian chuẩn bị trước khi vào boss nằm ngoài đồng hồ xếp hạng. Chỉ lượt thắng khi đã đăng nhập mới được gửi lên bảng hạng.
 
+### 5.1 Chế độ Free Play & Camera AI (Rác tự tạo)
+
+Theo quyết định [D8](DECISIONS.md), bên cạnh chế độ **Ranked** (dùng thuần bộ rác mặc định `cai_rang_v3_3` và tính điểm bảng xếp hạng), trò chơi bổ sung chế độ **Free Play** tích hợp **Camera AI (Rác tự tạo)** để tăng tính trải nghiệm giáo dục môi trường mà không làm sai lệch tính công bằng xếp hạng:
+
+- **Tách biệt hoàn toàn khỏi Ranked & điểm vào tại `WorldMap`:** Rác tự tạo **chỉ** xuất hiện trong chế độ **Free Play**, tách hẳn khỏi **Ranked** và **không** được tính vào bảng xếp hạng. Không đặt nút Free Play đứng lẻ ngoài `MainMenu`; người chơi chuyển đổi **Ranked / Free Play** ngay trong cột **1/3 màn hình** của **Scene Chọn Trạm (`WorldMap`)** (dưới phần thông tin & kỹ năng Boss của trạm đang chọn) và mở kho quản lý 5 món **Camera AI** khi chọn Free Play.
+- **3 nhóm rác chuẩn (`category`):** Khóa cứng theo `cai_rang_v3_3` (phân biệt hoa/thường): `Organic` (Hữu cơ), `Recyclable` (Tái chế), `Hazardous` (Nguy hại). Người chơi không được tự sửa `category` hay chỉnh sửa ảnh thủ công.
+- **Tỷ lệ xuất hiện trong Free Play:** Khi tài khoản có từ **1–5 món** rác tự tạo, tỷ lệ sinh rác là **20% rác tự tạo / 80% rác mặc định**, vẫn giữ nguyên tỷ lệ phân bổ 3 nhóm rác của màn. Rác tự tạo dùng chung điểm số, tốc độ băng chuyền và toàn bộ cơ chế kho/ép/bán/xử lý với rác mặc định cùng nhóm.
+- **Giới hạn & quản lý:** Tối đa **5 món/tài khoản** (`UserCustomTrash`, gắn theo tài khoản và dùng chung cho chế độ Free Play của mọi trạm đã mở khóa, không chia sẻ giữa các tài khoản) và giới hạn chống spam **10 lượt gọi AI/tài khoản/ngày**. Khi đã đủ 5 món, nút thêm mới bị khóa và yêu cầu người chơi xóa bớt 1 món cũ.
+- **Trải nghiệm chụp & ngoại tuyến:** Hỗ trợ chụp trực tiếp từ Camera hoặc chọn ảnh từ Thư viện; sau khi AI phân loại và chuyển sang sprite pixel art 32×32, popup kết quả hiển thị sprite, tên (`displayName`), nhóm (`category`) cùng hai nút **Xong** và **Xóa**. Sprite và metadata được cache cục bộ để khi mất mạng người chơi vẫn vào Free Play với các món đã tạo (khóa nút Camera AI và Xóa kèm thông báo *"Cần kết nối mạng"*).
+
 ## 6. Giao diện, hình ảnh và âm thanh
 
 - Cảnh pixel art 2D nhìn chếch 3/4, nhà xưởng ven sông với tường gạch nung đỏ liền mạch, thép sẫm và nền xi măng. Bố cục hai làn băng chuyền song song chui khít từ họng máy xả tới gờ vàng-đen của hố xử lý, làn sàn phía trước thu gọn vừa đủ cho NPC đi ngang phân loại. Cửa sổ lớn không song chắn caro để thấy rõ đoàn ghe xuồng chợ nổi Cái Răng qua lại luân phiên 2 chiều. Khi khiêu chiến Boss (3 giây mở màn), tường gạch nung đổ sập lộ toàn cảnh sông Hậu, các ghe xuồng người dân giật mình chèo bỏ chạy rồi Quái Vật Lục Bình Kết Rác mới từ dưới mặt sông trồi lên. Ba thùng dùng cả màu, nhãn và hình nhận diện.
@@ -99,7 +109,7 @@ Boss xả các đợt kiện liên tục cho đến khi về 0 HP hoặc hết 1
 | 4–6 | Kho, ép, đơn hàng, bán tháo, xử lý nguy hại, chế đồ, cửa hàng và NPC. |
 | 7–9 | Boss, sao, chơi lại, lưu cục bộ và cân vòng chơi Cái Răng. |
 | 10–11 | Tài khoản, lưu đám mây và xếp hạng. Chuẩn bị API Docker trên Render và PostgreSQL trên Neon. |
-| 12–13 | Thay asset tạm, tinh chỉnh âm thanh và hiệu ứng đã tích hợp, hướng dẫn và kiểm thử kết nối gián đoạn. |
+| 12–13 | Thay asset tạm, tích hợp Camera AI (Free Play) và cache ngoại tuyến sau khi xong lõi + Backend cơ bản, tinh chỉnh âm thanh và hiệu ứng đã tích hợp, hướng dẫn và kiểm thử kết nối gián đoạn. |
 | 14–15 | Kiểm thử Android, ký APK, chuẩn bị trang itch.io và video, hoàn thiện báo cáo và kịch bản bảo vệ. |
 
 [Đặc tả yêu cầu (SRS)](SRS.md) · [Thiết kế phần mềm (SDD)](SDD.md)

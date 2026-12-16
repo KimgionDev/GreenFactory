@@ -86,7 +86,30 @@ CREATE TABLE public."UserSession" (
     CONSTRAINT "UserSession_Revocation" CHECK ("RevokedAt" IS NULL OR "RevokedAt" >= "CreatedAt")
 );
 
+CREATE TABLE public."UserCustomTrash" (
+    "Id" uuid PRIMARY KEY,
+    "UserId" uuid NOT NULL REFERENCES public."User" ("Id") ON DELETE CASCADE,
+    "DisplayName" text NOT NULL,
+    "Category" text NOT NULL,
+    "ImageUrl" text NOT NULL,
+    "StoragePath" text NOT NULL,
+    "CreatedAt" timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT "UserCustomTrash_DisplayName_NonEmpty" CHECK (length("DisplayName") BETWEEN 1 AND 80),
+    CONSTRAINT "UserCustomTrash_Category_Valid" CHECK ("Category" IN ('Organic', 'Recyclable', 'Hazardous')),
+    CONSTRAINT "UserCustomTrash_ImageUrl_NonEmpty" CHECK (length("ImageUrl") BETWEEN 1 AND 1024),
+    CONSTRAINT "UserCustomTrash_StoragePath_NonEmpty" CHECK (length("StoragePath") BETWEEN 1 AND 512)
+);
+
+CREATE TABLE public."UserAiDailyQuota" (
+    "UserId" uuid NOT NULL REFERENCES public."User" ("Id") ON DELETE CASCADE,
+    "UsageDateUtc" date NOT NULL,
+    "UsedCount" integer NOT NULL DEFAULT 0 CHECK ("UsedCount" BETWEEN 0 AND 10),
+    "UpdatedAt" timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY ("UserId", "UsageDateUtc")
+);
+
 CREATE INDEX "UserSession_UserId" ON public."UserSession" ("UserId");
+CREATE INDEX "UserCustomTrash_UserId_CreatedAt" ON public."UserCustomTrash" ("UserId", "CreatedAt" DESC);
 
 CREATE INDEX "LevelResult_BestEligible" ON public."LevelResult" (
     "LevelId", "UserId", "Stars" DESC, "DurationMs" ASC, "ReceivedAt" ASC, "AttemptId" ASC

@@ -1,0 +1,20 @@
+{
+    "name": "GreenFactory.Editor.BalanceImporter",
+    "rootNamespace": "GreenFactory.Editor.BalanceImporter",
+    "references": [
+        "GUID:6ecc11210cc91ef449d4bb296b8d9860",
+        "GUID:1892b89a3f8d4a5438cdab1215f7d7a2",
+        "GUID:015a72adb0c5e444e97e2c60ff925f62"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

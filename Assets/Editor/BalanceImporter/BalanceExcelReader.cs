@@ -369,22 +369,26 @@ namespace GreenFactory.Editor.BalanceImporter
             {
                 if (raw is double d)
                 {
-                    result = d;
-                    return !double.IsNaN(result) && !double.IsInfinity(result);
+                    if (!double.IsNaN(d) && !double.IsInfinity(d))
+                    {
+                        result = d;
+                        return true;
+                    }
                 }
-
-                if (raw is int i)
+                else if (raw is int i)
                 {
                     result = i;
                     return true;
                 }
-
-                string text = raw.ToString().Trim();
-                if (double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out result)
-                    && !double.IsNaN(result)
-                    && !double.IsInfinity(result))
+                else
                 {
-                    return true;
+                    string text = raw.ToString().Trim();
+                    if (double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out result)
+                        && !double.IsNaN(result)
+                        && !double.IsInfinity(result))
+                    {
+                        return true;
+                    }
                 }
             }
 

@@ -1,4 +1,4 @@
-# Quyết định thiết kế • Cập nhật 17/12/2026
+# Quyết định thiết kế • Cập nhật 24/12/2026
 
 **Đề tài:** Xây dựng trò chơi di động 2D quản lý nhà máy phân loại rác thải tích hợp đồng bộ tiến trình và xếp hạng trực tuyến - Green Factory
 
@@ -72,3 +72,9 @@ Một màn Cái Răng chơi thật (*Quái Vật Lục Bình Kết Rác*) kèm B
   - *Kiến trúc Backend & bảo mật chốt:* (1) Toàn bộ khóa API (Gemini, Cloudflare, Supabase) chỉ lưu tại Backend ASP.NET Core 10 (`dotnet user-secrets` ở máy dev, `Environment Variables` trên Render), cấm đặt trong Unity Client/APK; (2) Chặn ảnh `> 2 MB`, kiểm tra giới hạn 5 món (`UserCustomTrash`) và hạn mức **10 lượt gọi AI / tài khoản / ngày** (`UserAiDailyQuota`) trước khi gọi AI; (3) Pipeline 4 bước trọn trong `POST /api/v1/me/custom-trash`: Bước 1 phân tích ảnh bằng **Gemini API Free Tier** (`gemini-3.5-flash-lite`, fallback `gemini-3.6-flash` → `gemini-3.8-flash` khi `503`/`429`/timeout) dùng `responseSchema` ép JSON (`isTrash`, `isSafe`, `displayName`, `category`, `imagePrompt`), dừng ngay nếu `isTrash = false` (`NOT_TRASH`) hoặc `isSafe = false` (`UNSAFE_IMAGE`); Bước 2 sinh sprite pixel art nền trắng bằng **Cloudflare Workers AI** (`flux-1-schnell`); Bước 3 xử lý bằng `SixLabors.ImageSharp` 4.0 (BFS từ 4 viền xóa nền trắng & bóng xám → Auto-Crop → resize **32×32 px** → Indexed PNG 8-bit `HexadecatreeQuantizer`, `MaxColors = 32`, `Dither = null`); Bước 4 upload PNG lên **Supabase Storage** và lưu metadata (`imageUrl`, `StoragePath`) vào bảng `"UserCustomTrash"` trên PostgreSQL (Neon); (4) `DELETE /api/v1/me/custom-trash/{id}` xóa đồng thời bản ghi DB và file Supabase Storage; (5) Lỗi/quá tải từ Gemini hoặc Cloudflare trả `503 AI_BUSY` và **không** trừ vào hạn mức 10 lượt/ngày.
   - *Kiến trúc Client, UI & ngoại tuyến chốt:* (1) Hỗ trợ Camera trực tiếp (`NativeCamera`) và Thư viện ảnh (`NativeGallery`), Unity nén về JPG tối đa `512 px` trước khi gửi; (2) Popup kết quả hiển thị sprite 32×32, `displayName`, `category` kèm 2 nút **Xong** và **Xóa**, không cho người chơi tự sửa `category`; (3) Nạp PNG bằng `Texture2D.LoadImage` với `FilterMode.Point` (`PPU = 32`), tích hợp qua `ITrashSpriteProvider` tại tầng `Infrastructure`, không đưa `UnityEngine.Sprite` vào `Domain` và giữ nguyên 7 `.asmdef`; (4) Cache bản sao PNG + metadata tại `Application.persistentDataPath` theo tài khoản để mất mạng vẫn chơi Free Play được, đồng thời khóa nút **Camera AI** và **Xóa** kèm thông báo *"Cần kết nối mạng"*.
   - *Ngoài phạm vi:* Không đưa rác tự tạo vào Ranked/Leaderboard; không cho sửa `category` hay chỉnh ảnh thủ công; không chia sẻ rác tự tạo giữa các tài khoản. Lên kế hoạch triển khai ở Tuần 11–13 sau khi hoàn tất lõi offline và Backend cơ bản.
+
+## D9 • Phụ thuộc gói ngoài của các .asmdef
+
+- *Ngày quyết định:* `24/12/2026`.
+- Giữ `GreenFactory.Domain` ở trạng thái `noEngineReferences: true` (0 tham chiếu ngoài).
+- Cho phép `GreenFactory.Components` và `GreenFactory.Presentation` tham chiếu thêm `DOTween.Modules`, `Unity.TextMeshPro`, `Unity.InputSystem`; `GreenFactory.Bootstrap` tham chiếu thêm `DOTween.Modules` (khớp với `UNITY_ARCHITECTURE.md`).

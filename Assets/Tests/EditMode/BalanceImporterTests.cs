@@ -1,6 +1,9 @@
 using System.Linq;
+using GreenFactory.Configuration;
+using GreenFactory.Domain;
 using GreenFactory.Editor.BalanceImporter;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace GreenFactory.Tests.EditMode
 {
@@ -101,6 +104,55 @@ namespace GreenFactory.Tests.EditMode
             Assert.That(
                 validation.Errors.Any(e => e.SheetName == "OrderLines" && e.RowNumber == wb.OrderLines[0].RowNumber),
                 Is.True);
+        }
+
+        [Test]
+        public void ImportToAsset_FileLoi_GiuNguyenDuLieuTotTruocDo()
+        {
+            GameConfigAsset asset = ScriptableObject.CreateInstance<GameConfigAsset>();
+            try
+            {
+                BalanceImportResult validResult = BalanceImporter.ImportToAsset(BalanceImporter.DefaultBalancePath, asset);
+                Assert.That(validResult.IsSuccess, Is.True);
+
+                BalanceImportResult failedResult = BalanceImporter.ImportToAsset("docs/non_existent_copy.xlsx", asset);
+                Assert.That(failedResult.IsSuccess, Is.False);
+
+                GameConfigSnapshot snapshot = asset.ToSnapshot();
+                Assert.That(snapshot.ConfigVersion, Is.EqualTo("cai_rang_v3_3"));
+                Assert.That(snapshot.TrashTypes.Count, Is.EqualTo(9));
+            }
+            finally
+            {
+                Object.DestroyImmediate(asset);
+            }
+        }
+
+        [Test]
+        public void GameConfigAsset_ToSnapshot_KhopThongSoCaiRangV33()
+        {
+            GameConfigAsset asset = ScriptableObject.CreateInstance<GameConfigAsset>();
+            try
+            {
+                BalanceImportResult result = BalanceImporter.ImportToAsset(BalanceImporter.DefaultBalancePath, asset);
+                Assert.That(result.IsSuccess, Is.True);
+
+                GameConfigSnapshot snapshot = asset.ToSnapshot();
+                Assert.That(snapshot.TryGetLevel("cai_rang", out LevelConfigData level), Is.True);
+                Assert.That(level.InitialScore, Is.EqualTo(1000));
+                Assert.That(snapshot.TryGetWave("wave_cai_rang", out WaveConfigData wave), Is.True);
+                Assert.That(wave.RestSeconds, Is.EqualTo(16d));
+                Assert.That(snapshot.TryGetBoss("boss_cai_rang", out BossConfigData boss), Is.True);
+                Assert.That(boss.TimeLimitSeconds, Is.EqualTo(120d));
+                Assert.That(snapshot.TryGetScoring("cai_rang", out ScoringConfigData scoring), Is.True);
+                Assert.That(scoring.ThreeStarMinScore, Is.EqualTo(900));
+                Assert.That(snapshot.GetTrashPoolEntries("mixed_cai_rang").Count, Is.EqualTo(9));
+                Assert.That(snapshot.GameplayRules.BinWarningRatio, Is.EqualTo(0.8f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(asset);
+            }
         }
 
         private static BalanceWorkbookData CreateValidWorkbookClone()

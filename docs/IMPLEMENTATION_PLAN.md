@@ -27,9 +27,9 @@ Mỗi tuần dự kiến 5 ngày. Hai ngày đầu viết ca thử và logic, ha
 
 ## Tuần 2 • P2 • Cấu hình
 
-- [ ] Ngày 1–2 • Viết BalanceImporter và BalanceValidator trong Assets/Editor, dùng ExcelDataReader chỉ cho Editor.
-- [ ] Ngày 3–4 • Sinh GameConfig và GameplayRules trong Assets/Data. Liên kết 9 sprite theo mã và kiểm tra cấu hình SQL. Tạo preset Game Feel và Visual tách collider. Nối BalanceImporter → ScriptableObject → `GameConfigSnapshot`; kiểm tra `TrashFactory`, HUD, Kho và Đơn hàng chỉ đọc qua `IGameConfigProvider`/`ITrashSpriteProvider`; thử fallback sprite.
-- [ ] Ngày 5 • Import trên bản sao có lỗi rồi so dữ liệu. T02. Kiểm tra provider trả snapshot và fallback ảnh (T24).
+- [x] Ngày 1–2 • Viết BalanceImporter và BalanceValidator trong Assets/Editor, dùng ExcelDataReader chỉ cho Editor. — Đã cài 4 DLL Editor-only trong `Assets/Editor/Plugins/`, tạo `GreenFactory.Editor.BalanceImporter` (`BalanceExcelReader`, `BalanceValidator`, `BalanceImporter`, 12 lớp Row) và hợp nhất PR 1 vào `main` (`14450e6`).
+- [x] Ngày 3–4 • Sinh GameConfig và GameplayRules trong Assets/Data. Liên kết 9 sprite theo mã và kiểm tra cấu hình SQL. Tạo preset Game Feel và Visual tách collider. Nối BalanceImporter → ScriptableObject → `GameConfigSnapshot`; kiểm tra `TrashFactory`, HUD, Kho và Đơn hàng chỉ đọc qua `IGameConfigProvider`/`ITrashSpriteProvider`; thử fallback sprite. — Đã sinh đủ `GameConfig.asset`, `GameplayRules.asset`, `TrashSpriteCatalog.asset` (9 sprite `Assets/Art/Sprites/Trash/{trashId}.png` + fallback `fruit_peel.png`), và 3 preset `Assets/Data/GameFeel/`; nối `LocalGameConfigProvider` & `GameBootstrapper` trả `GameConfigSnapshot` bất biến 12 bảng. *Lưu ý:* `TrashFactory`/HUD/Kho/Đơn hàng sẽ tiếp tục tuân thủ provider ở Tuần 3–5; prefab Visual tách collider sẽ dựng cụ thể khi tạo prefab ở Tuần 3.
+- [x] Ngày 5 • Import trên bản sao có lỗi rồi so dữ liệu. T02. Kiểm tra provider trả snapshot và fallback ảnh (T24). — Unity Test Runner EditMode **20/20 pass xanh** (`BalanceImporterTests` 8, `ConfigProviderContractTests` 4, `LocalTrashSpriteProviderTests` 4, `LogLineTests` 4), phủ `T02`, `T24` và đối chiếu khớp 100% `docs/schema.postgresql.sql` ↔ `docs/GreenFactory_Balance.xlsx`; đã tạo `docs/DEFENSE_CODE_NOTES.md`.
 
 ## Tuần 3 • P3–4 • Băng chuyền
 

@@ -22,5 +22,15 @@ namespace GreenFactory.Configuration
 
         public Sprite FallbackSprite => _fallbackSprite;
         public IReadOnlyList<Entry> Entries => _entries;
+
+        public void SetEntries(Sprite fallback, List<Entry> entries)
+        {
+            _fallbackSprite = fallback;
+            _entries.Clear();
+            if (entries != null)
+            {
+                _entries.AddRange(entries);
+            }
+        }
     }
 }

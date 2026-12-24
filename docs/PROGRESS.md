@@ -9,7 +9,7 @@ Ngày 06/12/2026 đã cập nhật thiết kế v3.3. Ngày 09–10/12/2026 đã
 | Tuần | Mốc bàn giao | Trạng thái | Build, bằng chứng và lỗi còn mở |
 |---|---|---|---|
 | 1 | P0–1 • Nền dự án | Hoàn tất | Unity `6000.3.23f1` URP 2D; `GF_VERBOSE;DOTWEEN` cho cả Android & Standalone (Editor); 4 scene + 7 asmdef (đã bổ sung `GreenFactory.Application` vào `GreenFactory.Configuration.asmdef`); hoàn tất code Tuần 1 (Domain/Application/Configuration/Presentation/Bootstrap); **8/8** EditMode tests pass xanh (`0.027s`, 0 lỗi/cảnh báo); build APK Development Build (LZ4) chạy đạt `T01` trên **OPPO Reno7 5G** (20:9 đục lỗ, Safe Area đạt, nút `GF-29` nảy chuẩn). Còn mở: in `Application.persistentDataPath` hoãn sang Tuần 7 (`JsonCheckpointStore`). |
-| 2 | P2 • Cấu hình | Chưa thực hiện | — |
+| 2 | P2 • Cấu hình | Hoàn tất | PR 1 (`14450e6` trên `main`) + PR 2 (`feat/week2-config-wiring`): 4 DLL Editor-only trong `Assets/Editor/Plugins/`, `BalanceImporter`/`BalanceValidator` (12 bảng), `GameConfigSnapshot` bất biến, 6 asset trong `Assets/Data/` (kèm 9 sprite `Trash` + fallback `fruit_peel.png` và 3 preset `GameFeel`), **20/20** EditMode tests pass xanh (`T02`, `T24`, khớp 100% `schema.postgresql.sql` ↔ Excel), đã tạo `docs/DEFENSE_CODE_NOTES.md`. |
 | 3 | P3–4 • Băng chuyền | Chưa thực hiện | — |
 | 4 | P5 • Kho | Chưa thực hiện | — |
 | 5 | P5 • Đơn hàng | Chưa thực hiện | — |
@@ -55,5 +55,11 @@ Ngày 06/12/2026 đã cập nhật thiết kế v3.3. Ngày 09–10/12/2026 đã
 - Đã gắn `GameBootstrapper` vào `Bootstrap.unity`, UI khung `SafeArea` + `ButtonFeedback` + `SceneNavigationButton` vào `MainMenu.unity` và `Level_CaiRang.unity` (có `EventSystem`).
 - Đã build APK Development Build (LZ4) và chạy thực tế trên **OPPO Reno7 5G** (màn hình tràn viền 20:9 có camera đục lỗ) cùng kiểm tra Simulator: đạt ca `T01` (vào/rời `Level_CaiRang` 2 vòng, chỉ 1 `GameBootstrapper` và 1 `[DOTween]` trong `DontDestroyOnLoad`, không nhân event hay mất liên kết asset, nút `GF-29` nảy chuẩn và nằm gọn trong Safe Area né lỗ camera).
 - Việc in `Application.persistentDataPath` vẫn giữ ghi chú hoãn sang Tuần 7 (`JsonCheckpointStore`).
+
+## Tuần 2 • Nhật ký thực hiện
+
+- **Ngày 1–2 (PR 1, đã merge vào `main` tại `14450e6`):** Cài 4 DLL Editor-only (`ExcelDataReader`, `ExcelDataReader.DataSet`, `System.Text.Encoding.CodePages`, `System.Runtime.CompilerServices.Unsafe` 6.0.0.0) vào `Assets/Editor/Plugins/`. Tạo `GreenFactory.Editor.BalanceImporter` với `BalanceExcelReader`, `BalanceValidator`, `BalanceImporter` và 12 lớp Row kiểm định khóa/kiểu/miền giá trị theo `SDD.md` §4.2.
+- **Ngày 3–4 (PR 2, `feat/week2-config-wiring`):** Mở rộng `GameConfigSnapshot` bất biến trong `Domain` đủ 12 bảng + `GameplayRulesData` (`noEngineReferences: true`, không `Sprite`). Sinh đủ 6 asset trong `Assets/Data/`: `GameConfig.asset`, `GameplayRules.asset`, `TrashSpriteCatalog.asset` (9 sprite `Assets/Art/Sprites/Trash/{trashId}.png` + fallback `fruit_peel.png`) và `Assets/Data/GameFeel/` (`GameFeelConfig.asset`, `CameraShakeConfig.asset`, `UIFeedbackConfig.asset`). Nối `LocalGameConfigProvider` & `GameBootstrapper`. Tạo `docs/DEFENSE_CODE_NOTES.md`.
+- **Ngày 5 (Kiểm thử `T02`, `T24`):** Unity Test Runner EditMode đạt **20/20 pass xanh** (`BalanceImporterTests` 8, `ConfigProviderContractTests` 4, `LocalTrashSpriteProviderTests` 4, `LogLineTests` 4), xác nhận không ghi đè asset tốt khi Excel lỗi (`T02`), hoán đổi provider độc lập (`T24`) và khớp 100% `docs/schema.postgresql.sql` ↔ `docs/GreenFactory_Balance.xlsx`. Lưu ý: `TrashFactory`/HUD/Kho/Đơn hàng và prefab Visual tách collider sẽ tiếp tục triển khai ở Tuần 3–5.
 
 Đã bổ sung [34 hiệu ứng](GAME_FEEL_SPEC.md) và [T16–T22](TEST_PLAN.md) vào kế hoạch. Chưa chạy ca kiểm thử trên thiết bị. Khi kiểm thử, ghi mã GF, preset, máy, độ trễ, tình trạng và bằng chứng vào dòng tuần tương ứng.

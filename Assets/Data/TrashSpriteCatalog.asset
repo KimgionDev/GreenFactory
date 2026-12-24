@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54ea88e1359c4a5419acebbf7c022241, type: 3}
+  m_Name: TrashSpriteCatalog
+  m_EditorClassIdentifier: GreenFactory.Configuration::GreenFactory.Configuration.TrashSpriteCatalogAsset
+  _fallbackSprite: {fileID: 21300000, guid: 4264345c371d4d8fb7ec151ddc5fe95c, type: 3}
+  _entries:
+  - trashId: fruit_peel
+    sprite: {fileID: 21300000, guid: 4264345c371d4d8fb7ec151ddc5fe95c, type: 3}
+  - trashId: food_scraps
+    sprite: {fileID: 21300000, guid: 0b11a07d63f0440d9915a6c94da38462, type: 3}
+  - trashId: leaves
+    sprite: {fileID: 21300000, guid: 9feaf5f1b8e2470bad5ae99b23f009b0, type: 3}
+  - trashId: plastic_bottle
+    sprite: {fileID: 21300000, guid: bb6c12bbd1c447d1af5e83f6792b6f3a, type: 3}
+  - trashId: drink_can
+    sprite: {fileID: 21300000, guid: 6313bf77104c4663957bd4d4ba555745, type: 3}
+  - trashId: cardboard
+    sprite: {fileID: 21300000, guid: fda741ff129547adb78d4cf60cb9a4c3, type: 3}
+  - trashId: used_battery
+    sprite: {fileID: 21300000, guid: 205a2079c87246e6ade24ba91ba74271, type: 3}
+  - trashId: broken_bulb
+    sprite: {fileID: 21300000, guid: 8f1f7b21609242a79f4af7e12bb6f251, type: 3}
+  - trashId: chemical_bottle
+    sprite: {fileID: 21300000, guid: 3c6650eaa9ea4ead98b21e6f5792cd09, type: 3}

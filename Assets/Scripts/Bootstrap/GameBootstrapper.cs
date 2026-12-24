@@ -16,6 +16,8 @@ namespace GreenFactory.Bootstrap
     {
         private const string BootstrapSceneName = "Bootstrap";
 
+        [SerializeField] private GameConfigAsset _gameConfig;
+        [SerializeField] private GameplayRulesAsset _gameplayRules;
         [SerializeField] private TrashSpriteCatalogAsset _trashSpriteCatalog;
         [SerializeField] private AnimationBootstrapper _animationBootstrapper;
 
@@ -81,7 +83,7 @@ namespace GreenFactory.Bootstrap
 
             _animationBootstrapper.Initialize();
 
-            ConfigProvider = new LocalGameConfigProvider();
+            ConfigProvider = new LocalGameConfigProvider(_gameConfig, _gameplayRules);
             SpriteProvider = new LocalTrashSpriteProvider(_trashSpriteCatalog);
             SceneRouter = new SceneRouter();
         }

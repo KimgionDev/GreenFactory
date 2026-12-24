@@ -7,15 +7,29 @@ using GreenFactory.Domain;
 namespace GreenFactory.Configuration
 {
     /// <summary>
-    /// Local configuration provider. Returns a valid default snapshot in Week 1 before Excel import is wired.
+    /// Local configuration provider backed by GameConfigAsset and GameplayRulesAsset, with a minimal Week 1 fallback.
     /// </summary>
     public sealed class LocalGameConfigProvider : IGameConfigProvider
     {
         private const string DefaultConfigVersion = "cai_rang_v3_3_w1_default";
 
+        private readonly GameConfigAsset _configAsset;
+        private readonly GameplayRulesAsset _rulesAsset;
+
+        public LocalGameConfigProvider(GameConfigAsset configAsset = null, GameplayRulesAsset rulesAsset = null)
+        {
+            _configAsset = configAsset;
+            _rulesAsset = rulesAsset;
+        }
+
         public Task<GameConfigSnapshot> LoadAsync(CancellationToken ct = default)
         {
             ct.ThrowIfCancellationRequested();
+
+            if (_configAsset != null)
+            {
+                return Task.FromResult(_configAsset.ToSnapshot(_rulesAsset));
+            }
 
             var defaultTrashTypes = new List<TrashTypeData>
             {

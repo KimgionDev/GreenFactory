@@ -13,7 +13,7 @@ Mỗi tuần dự kiến 5 ngày. Hai ngày đầu viết ca thử và logic, ha
 ## Tuần 1 • P0–1 • Nền dự án
 
 - [x] Ngày 1–2 • Kiểm kê Assets và giữ nguyên `.meta` (không làm gãy GUID). Xác nhận hoặc tạo project Unity 6 URP 2D (`6000.3.23f1`) tại gốc repo. — Đã xác nhận Unity `6000.3.23f1` URP 2D, giữ `.meta`/GUID.
-  - [x] Cấu hình Android: khóa màn hình ngang (`Landscape`), kiểm tra Safe Area ở tỷ lệ `16:9` và `20:9`, đặt `Player Settings → Android → Other Settings → Write Permission = Internal` theo [D6](DECISIONS.md), chốt Package Name và Minimum/Target API. — Landscape hai chiều (tắt Portrait), package `com.kimgiondev.greenfactory`, Min API 26, Target API tự động (`0`), IL2CPP/ARM64, Write Permission Internal theo báo cáo. *Còn mở:* chưa đo Safe Area `16:9`/`20:9` vì chưa có UI.
+  - [x] Cấu hình Android: khóa màn hình ngang (`Landscape`), kiểm tra Safe Area ở tỷ lệ `16:9` và `20:9`, đặt `Player Settings → Android → Other Settings → Write Permission = Internal` theo [D6](DECISIONS.md), chốt Package Name và Minimum/Target API. — Landscape hai chiều (tắt Portrait), package `com.kimgiondev.greenfactory`, Min API 26, Target API tự động (`0`), IL2CPP/ARM64, Write Permission Internal theo báo cáo. Safe Area đã được đo và xác nhận ở Ngày 5 trên **OPPO Reno7 5G** (20:9) và Unity Simulator.
   - [x] Cấu hình Git (loại bỏ bí mật và khóa ký khỏi repo) và khai báo Scripting Define Symbol `GF_VERBOSE` cho Editor và Development Build theo [D5](DECISIONS.md). — `.gitignore` đã loại `Library`, build, `*.apk`, log; repo không có khóa ký/bí mật. Đã bổ sung `GF_VERBOSE;DOTWEEN` cho `Standalone` (Editor), giữ nguyên `Android: GF_VERBOSE;DOTWEEN`.
   - [x] Cài package theo SRS và SDD: URP 2D, Input System, Test Runner, `com.unity.nuget.newtonsoft-json`, và DOTween (giải nén vào `Assets/Plugins/Demigiant`, chạy Setup DOTween). — URP 17.3.0, Input System 1.20.2, Test Framework 1.6.0, Newtonsoft JSON 3.2.2; DOTween tại `Assets/Plugins/Demigiant/DOTween` có `Modules/DOTween.Modules.asmdef`, bật Audio/Physics/Physics2D/Sprites/UI; đã gỡ `com.unity.ide.visualstudio`.
   - [ ] Build nhanh bản thử lên điện thoại Android thật, in và ghi lại `Application.persistentDataPath` để xác nhận đường dẫn `/data/data/<package>/files/`. — Đã build/cài trên máy thật theo báo cáo (Development Build + LZ4); **chưa in `Application.persistentDataPath`**, hoãn xác nhận đường dẫn sang Tuần 7 (`JsonCheckpointStore`) theo ghi chú D6 trong [PROGRESS](PROGRESS.md).
@@ -34,19 +34,19 @@ Mỗi tuần dự kiến 5 ngày. Hai ngày đầu viết ca thử và logic, ha
 ## Tuần 3 • P3–4 • Băng chuyền
 
 - [x] Ngày 1–2 • Viết WaveStateMachine, BaleHealth, TrashFactory, TrashPool và BalePool. — Đã hoàn tất PR 1 (`feat/week3-conveyor-logic`, PR #19, `Refs #3`) gồm Domain/Conveyor, Application/Runtime và Components/Conveyor; Unity Test Runner EditMode đạt **44/44 pass xanh (`0.412s`)**, phủ `T03`, `T04`, `D5`, `T24` và xử lý đủ 5 góp ý CodeRabbit.
-- [ ] Ngày 3–4 • Dựng hai băng, hố, ba thùng, TrashDragHandler, RobotArmView (`1_3_robot_arm_claw`, `1_4_arm_segment`, `sfx_claw_grab`) và HUDPresenter. Gắn collider, layer và prefab (Visual tách collider). Kiểm tra `TrashFactory`, HUD, Kho và Đơn hàng chỉ đọc qua `IGameConfigProvider`/`ITrashSpriteProvider`. Gắn GF-01–12 và GF-33, thử T16, T22.
+- [ ] Ngày 3–4 • Dựng hai băng, hố, ba thùng, TrashDragHandler, RobotArmView (`1_3_robot_arm_claw`, `1_4_arm_segment`, `sfx_claw_grab`) và HUDPresenter. Gắn collider, layer và prefab (Visual tách collider). Kiểm tra `HUDPresenter` và các component băng chuyền chỉ đọc qua `IGameConfigProvider`/`ITrashSpriteProvider` (`TrashFactory` đã kiểm chứng ở Ngày 1–2). Gắn GF-01–12 và GF-33, thử T16, T22.
 - [ ] Ngày 5 • Chơi một đợt trên điện thoại, ghi video và seed. T03–04.
 
 ## Tuần 4 • P5 • Kho
 
 - [ ] Ngày 1–2 • Tạo Inventory, BlockSlot, PressBlockUseCase và lệnh bán, xử lý, chế.
-- [ ] Ngày 3–4 • Gắn InventoryPresenter, bảng chi phí và kiểm tra giới hạn theo phase. Tạo ICheckpointStore giả để thử lỗi. Gắn GF-15–17 và thử lỗi giao dịch theo T17. Tạo TMP Sprite Asset nhúng `<sprite name="coin">` (`coin.png`) và `<sprite name="eco">` cho `GF-15`; dựng `CoinFlyController` (pool 24 xu, `coin.png`) cho nút **Bán hết** (`GF-17`), cộng tiền ngay khi UseCase chốt.
+- [ ] Ngày 3–4 • Gắn InventoryPresenter, bảng chi phí và kiểm tra giới hạn theo phase. Kiểm tra Kho chỉ đọc cấu hình qua `IGameConfigProvider`/`ITrashSpriteProvider`. Tạo ICheckpointStore giả để thử lỗi. Gắn GF-15–17 và thử lỗi giao dịch theo T17. Tạo TMP Sprite Asset nhúng `<sprite name="coin">` (`coin.png`) và `<sprite name="eco">` cho `GF-15`; dựng `CoinFlyController` (pool 24 xu, `coin.png`) cho nút **Bán hết** (`GF-17`), cộng tiền ngay khi UseCase chốt.
 - [ ] Ngày 5 • So tồn trước và sau từng lệnh. T05.
 
 ## Tuần 5 • P5 • Đơn hàng
 
 - [ ] Ngày 1–2 • Tạo OrderFactory, OrderBoard và DeliverOrderUseCase. Lưu ID, thưởng và bộ đếm.
-- [ ] Ngày 3–4 • Dựng panel ba ô, đổi đơn, khóa khi hết nghỉ. Kiểm tra thưởng sau phí ở hệ số 1 là 57 và 77. Gắn GF-13–15, thử đóng panel theo T17.
+- [ ] Ngày 3–4 • Dựng panel ba ô, đổi đơn, khóa khi hết nghỉ. Kiểm tra Đơn hàng chỉ đọc cấu hình qua `IGameConfigProvider`/`ITrashSpriteProvider`. Kiểm tra thưởng sau phí ở hệ số 1 là 57 và 77. Gắn GF-13–15, thử đóng panel theo T17.
 - [ ] Ngày 5 • Giao và đổi khi sát mốc hết nghỉ; chạy thử mô phỏng Monte Carlo cân bằng, kiểm tra định dạng CSV. T06, T23 (chạy thử).
 
 ## Tuần 6 • P6 • NPC và nâng cấp
@@ -107,13 +107,13 @@ Triển khai theo [D8](DECISIONS.md) **sau khi hoàn tất lõi offline (Tuần 
 
 ## Tuần 14 • P11 • Bản ứng viên
 
-- [ ] Ngày 1–2 • Đóng phiên bản (`code freeze`), kiểm tra quyền tài nguyên, ký APK, cài sạch và chạy hồi quy T01–T22; xử lý lỗi chặn (nếu có) và ghi mã build cùng kết quả thử độc lập.
+- [ ] Ngày 1–2 • Đóng phiên bản (`code freeze`), kiểm tra quyền tài nguyên, ký APK, cài sạch và chạy hồi quy T01–T24 (+ T25–T30 nếu triển khai Camera AI); xử lý lỗi chặn (nếu có) và ghi mã build cùng kết quả thử độc lập.
 - [ ] Ngày 3 • Chuẩn bị hướng dẫn, ảnh, video demo thật và bản nháp itch.io (chỉ phát hành khi chủ dự án yêu cầu); tổng hợp đủ bảng số đo (`T15`, `T21`, `T22`).
 - [ ] Ngày 4–5 • Kéo template `CTU-Thesis-Template` (Typst), xuất các sơ đồ Mermaid/StarUML sang ảnh nét cao và viết xong **Chương 1 (Tổng quan & Khảo sát liên quan)** + **Chương 2 (Cơ sở lý thuyết & Mô hình hóa)**.
 
 ## Tuần 15 • P11 • Dự phòng và bảo vệ
 
-- [ ] Ngày 1–2 • Biên tập **Chương Phân tích (`SRS`)**, **Chương Thiết kế (`SDD`, `UNITY_ARCHITECTURE`, `API_CONTRACT`, `schema.postgresql.sql`)**, **Chương Thực nghiệm & Kết quả** (ảnh APK thật + số đo + `T01–T22`) và Kết luận; gửi GVHD góp ý.
+- [ ] Ngày 1–2 • Biên tập **Chương Phân tích (`SRS`)**, **Chương Thiết kế (`SDD`, `UNITY_ARCHITECTURE`, `API_CONTRACT`, `schema.postgresql.sql`)**, **Chương Thực nghiệm & Kết quả** (ảnh APK thật + số đo + `T01–T24`, `+ T25–T30 nếu triển khai Camera AI`) và Kết luận; gửi GVHD góp ý.
 - [ ] Ngày 3–4 • Chỉnh sửa quyển báo cáo theo góp ý của GVHD, đối chiếu SRS và kiểm tra format PDF; làm slide và diễn tập demo offline lẫn online.
 - [ ] Ngày 5 • Lưu bản báo cáo cuối, APK và toàn bộ bằng chứng bảo vệ, dành thời gian dự phòng.
 

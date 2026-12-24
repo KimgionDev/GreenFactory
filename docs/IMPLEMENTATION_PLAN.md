@@ -33,7 +33,7 @@ Mỗi tuần dự kiến 5 ngày. Hai ngày đầu viết ca thử và logic, ha
 
 ## Tuần 3 • P3–4 • Băng chuyền
 
-- [ ] Ngày 1–2 • Viết WaveStateMachine, BaleHealth, TrashFactory, TrashPool và BalePool.
+- [x] Ngày 1–2 • Viết WaveStateMachine, BaleHealth, TrashFactory, TrashPool và BalePool. — Đã hoàn tất PR 1 (`feat/week3-conveyor-logic`, PR #19, `Refs #3`) gồm Domain/Conveyor, Application/Runtime và Components/Conveyor; Unity Test Runner EditMode đạt **44/44 pass xanh (`0.412s`)**, phủ `T03`, `T04`, `D5`, `T24` và xử lý đủ 5 góp ý CodeRabbit.
 - [ ] Ngày 3–4 • Dựng hai băng, hố, ba thùng, TrashDragHandler, RobotArmView (`1_3_robot_arm_claw`, `1_4_arm_segment`, `sfx_claw_grab`) và HUDPresenter. Gắn collider, layer và prefab (Visual tách collider). Kiểm tra `TrashFactory`, HUD, Kho và Đơn hàng chỉ đọc qua `IGameConfigProvider`/`ITrashSpriteProvider`. Gắn GF-01–12 và GF-33, thử T16, T22.
 - [ ] Ngày 5 • Chơi một đợt trên điện thoại, ghi video và seed. T03–04.
 

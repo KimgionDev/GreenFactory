@@ -103,3 +103,64 @@ Tài liệu tổng hợp các đoạn code trọng tâm từ Tuần 1 đến Tu�
 - **Cách trả lời ngắn gọn, trúng ý:**
   1. Để giữ tầng `Domain` thuần C# không phụ thuộc `UnityEngine`, có thể chạy unit test độc lập và dễ mở rộng sang nguồn ảnh động (như Camera AI lưu cache ở `Infrastructure`) qua `ITrashSpriteProvider`.
   2. Có EditMode test (`ConfigProviderContractTests`) đọc trực tiếp cả `schema.postgresql.sql` và `GreenFactory_Balance.xlsx` để kiểm tra chéo 100% các mốc điểm, thời gian và `configVersion` mỗi lần chạy test.
+
+---
+
+## Tuần 3 • PR 1 (Băng chuyền & Lõi mô phỏng)
+
+### 6. Máy trạng thái xả đợt & chuẩn hóa tiến độ sinh kiện (`WaveStateMachine.cs`)
+
+- **File tham chiếu:**
+  - [WaveStateMachine.cs](../Assets/Scripts/Domain/Conveyor/WaveStateMachine.cs)
+- **Cơ chế cốt lõi:**
+  - FSM 3 pha rõ ràng: `NormalBurst → Drain → NormalRest` (và lặp lại), tách biệt hoàn toàn khỏi `MonoBehaviour`/Coroutine để chạy thuần C# trong `Domain`.
+  - `_spawnIntervalProgress` được chuẩn hóa trong `[0..1)` thay vì đếm giây thô: khi người chơi nâng cấp `conveyor_control` làm đổi tốc độ băng chuyền ngay giữa đợt, tiến độ sinh kiện vẫn chuyển tiếp mượt mà không bị nhảy cóc hay trễ nhịp.
+  - Khi `NormalRest` kết thúc, phần thời gian dư (`restOvershootSeconds`) được cộng dồn vào `_spawnIntervalProgress` ngay lúc `StartNormalBurst()`, đảm bảo tổng số kiện sinh ra không bị mất khi `deltaSeconds` lớn hơn phần nghỉ còn lại.
+  - `ClampTrashSpawnProgress` giới hạn tiến độ sinh rác tối đa `<= 0.70`, đảm bảo thời gian tối thiểu để rác trôi tới hố đạt `>= 5.25s / 5.83s / 6.56s` tùy cấp tốc độ.
+
+---
+
+### 7. Object Pool định danh theo tham chiếu & khóa Lease chống callback mồ côi (`ConveyorObjectPool<T>.cs`, `TrashPool.cs`, `BalePool.cs`)
+
+- **File tham chiếu:**
+  - [ConveyorObjectPool.cs](../Assets/Scripts/Components/Conveyor/ConveyorObjectPool.cs)
+  - [TrashPool.cs](../Assets/Scripts/Components/Conveyor/TrashPool.cs)
+  - [BalePool.cs](../Assets/Scripts/Components/Conveyor/BalePool.cs)
+- **Cơ chế cốt lõi:**
+  - Dùng `ReferenceEqualityComparer` và `_activeLeases` để cấp `LeaseId` mới mỗi lần `Rent()`.
+  - `IsLeaseValid(item, leaseId)` chặn đứng mọi callback trễ (ví dụ DOTween `OnComplete` hoặc va chạm trễ) tác động lên object đã bị trả về pool hoặc đã được tái sử dụng cho lượt mới.
+  - `Release()` có tính **idempotent** (trả nhiều lần không lỗi) và gọi `ResetForPool()` ngay trong `onBeforeReturn` để xóa sạch `ItemId`/`BaleId` và trạng thái cũ ngay khi thu hồi.
+
+---
+
+### 8. Khóa chủ sở hữu đơn & chuyển trạng thái chặt theo SDD (`TrashRuntimeItem.cs`, `BaleHealth.cs`)
+
+- **File tham chiếu:**
+  - [TrashRuntimeItem.cs](../Assets/Scripts/Domain/Conveyor/TrashRuntimeItem.cs)
+  - [BaleHealth.cs](../Assets/Scripts/Domain/Conveyor/BaleHealth.cs)
+- **Cơ chế cốt lõi:**
+  - `TrashRuntimeItem` thực thi khóa chủ sở hữu đơn (`TrashOwner`: Player vs Worker) qua `TryClaim(...)`, ngăn tình huống người chơi và tay máy NPC cùng nhặt một món rác.
+  - Chuyển trạng thái tuân thủ chặt SDD Phụ lục C: `TryFinalizeFallen()` chỉ cho phép từ `OnConveyor -> Fallen` (rác đang được giữ hoặc nhắm tới không thể rơi xuống hố); `TryFinalizeStored()` chỉ cho phép từ `HeldByPlayer | TargetedByWorker -> Stored`; `MarkWrongDrop()` bỏ qua nếu món rác đã ở trạng thái kết thúc (`Stored`/`Fallen`).
+  - `BaleHealth` quản lý số lần chạm (`CurrentTaps / MaxTaps`) và trả về `BaleTapResult` kèm `BaleTapRejectReason` rõ ràng.
+
+---
+
+### 9. Factory chỉ đọc qua Provider & Rollback khi lỗi giữa batch (`TrashFactory.cs`, `WeightedTrashSelector.cs`)
+
+- **File tham chiếu:**
+  - [TrashFactory.cs](../Assets/Scripts/Components/Conveyor/TrashFactory.cs)
+  - [WeightedTrashSelector.cs](../Assets/Scripts/Domain/Conveyor/WeightedTrashSelector.cs)
+- **Cơ chế cốt lõi:**
+  - `TrashFactory` chỉ phụ thuộc `IGameConfigProvider` và `ITrashSpriteProvider` (tuân thủ D7 và hợp đồng `T24`), không đụng trực tiếp `ScriptableObject` hay `Resources.Load`.
+  - Trong `SpawnBaleLoot`, vòng lặp thuê rác từ `TrashPool` được bọc `try / catch`: nếu có ngoại lệ ở giữa batch, toàn bộ `PooledTrashRecord` đã thuê trước đó được gọi `_trashPool.Release(...)` hoàn trả sạch sẽ trước khi `throw;` (đảm bảo `ActiveCount == 0`, không rò rỉ pool).
+  - `WeightedTrashSelector` kiểm tra `totalWeight` phải hữu hạn và dương (`!double.IsNaN`, `!double.IsInfinity`, `> 0.0`) để chặn lỗi tràn số `1e308`.
+
+---
+
+### 10. Đồng hồ mô phỏng chính xác mili-giây (`SimulationClock.cs`)
+
+- **File tham chiếu:**
+  - [SimulationClock.cs](../Assets/Scripts/Application/Runtime/SimulationClock.cs)
+- **Cơ chế cốt lõi:**
+  - Lưu thời gian nội bộ bằng `private double _elapsedMs;` thay vì `_elapsedSeconds` để tránh sai số làm tròn IEEE-754 khi chuyển đổi qua lại `RestoreElapsedMs` ↔ `ElapsedMs` (ví dụ mốc `32768001 ms`).
+  - Hỗ trợ `SetPaused(true)` đóng băng hoàn toàn `t=` theo đúng quy tắc D5.

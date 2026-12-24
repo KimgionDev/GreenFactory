@@ -32,6 +32,19 @@ namespace GreenFactory.Editor.BalanceImporter
                 return result;
             }
 
+            ValidateRequiredNonEmpty(workbook.Levels, "Levels", result);
+            ValidateRequiredNonEmpty(workbook.TrashTypes, "TrashTypes", result);
+            ValidateRequiredNonEmpty(workbook.TrashPools, "TrashPools", result);
+            ValidateRequiredNonEmpty(workbook.Waves, "Waves", result);
+            ValidateRequiredNonEmpty(workbook.OrderBoards, "OrderBoards", result);
+            ValidateRequiredNonEmpty(workbook.OrderTemplates, "OrderTemplates", result);
+            ValidateRequiredNonEmpty(workbook.OrderPools, "OrderPools", result);
+            ValidateRequiredNonEmpty(workbook.OrderLines, "OrderLines", result);
+            ValidateRequiredNonEmpty(workbook.Recipes, "Recipes", result);
+            ValidateRequiredNonEmpty(workbook.Upgrades, "Upgrades", result);
+            ValidateRequiredNonEmpty(workbook.Bosses, "Bosses", result);
+            ValidateRequiredNonEmpty(workbook.Scoring, "Scoring", result);
+
             Dictionary<string, TrashTypeRow> trashTypes = ValidateTrashTypes(workbook.TrashTypes, result);
             HashSet<string> trashPoolIds = ValidateTrashPools(workbook.TrashPools, trashTypes, result);
             Dictionary<string, WaveRow> waves = ValidateWaves(workbook.Waves, trashPoolIds, result);
@@ -48,11 +61,24 @@ namespace GreenFactory.Editor.BalanceImporter
             return result;
         }
 
+        private static void ValidateRequiredNonEmpty<T>(List<T> rows, string sheetName, BalanceValidationResult result)
+        {
+            if (rows == null || rows.Count == 0)
+            {
+                result.AddError(sheetName, 2, $"Sheet '{sheetName}' must contain at least one data row.");
+            }
+        }
+
         private static Dictionary<string, TrashTypeRow> ValidateTrashTypes(
             List<TrashTypeRow> rows,
             BalanceValidationResult result)
         {
             var byId = new Dictionary<string, TrashTypeRow>(StringComparer.Ordinal);
+            if (rows == null)
+            {
+                return byId;
+            }
+
             foreach (TrashTypeRow row in rows)
             {
                 if (string.IsNullOrEmpty(row.TrashId))
@@ -103,6 +129,10 @@ namespace GreenFactory.Editor.BalanceImporter
             var keys = new HashSet<string>(StringComparer.Ordinal);
             var weightSums = new Dictionary<string, double>(StringComparer.Ordinal);
             var firstRowByPool = new Dictionary<string, int>(StringComparer.Ordinal);
+            if (rows == null)
+            {
+                return new HashSet<string>(StringComparer.Ordinal);
+            }
 
             foreach (TrashPoolRow row in rows)
             {
@@ -172,6 +202,11 @@ namespace GreenFactory.Editor.BalanceImporter
             BalanceValidationResult result)
         {
             var byId = new Dictionary<string, WaveRow>(StringComparer.Ordinal);
+            if (rows == null)
+            {
+                return byId;
+            }
+
             foreach (WaveRow row in rows)
             {
                 if (string.IsNullOrEmpty(row.WaveId))
@@ -239,6 +274,11 @@ namespace GreenFactory.Editor.BalanceImporter
             BalanceValidationResult result)
         {
             var byId = new Dictionary<string, BossRow>(StringComparer.Ordinal);
+            if (rows == null)
+            {
+                return byId;
+            }
+
             foreach (BossRow row in rows)
             {
                 if (string.IsNullOrEmpty(row.BossId))
@@ -340,6 +380,11 @@ namespace GreenFactory.Editor.BalanceImporter
             BalanceValidationResult result)
         {
             var byId = new Dictionary<string, OrderTemplateRow>(StringComparer.Ordinal);
+            if (rows == null)
+            {
+                return byId;
+            }
+
             foreach (OrderTemplateRow row in rows)
             {
                 if (string.IsNullOrEmpty(row.OrderId))
@@ -384,6 +429,10 @@ namespace GreenFactory.Editor.BalanceImporter
             var keys = new HashSet<string>(StringComparer.Ordinal);
             var weightSums = new Dictionary<string, double>(StringComparer.Ordinal);
             var firstRowByPool = new Dictionary<string, int>(StringComparer.Ordinal);
+            if (rows == null)
+            {
+                return new HashSet<string>(StringComparer.Ordinal);
+            }
 
             foreach (OrderPoolRow row in rows)
             {
@@ -450,6 +499,11 @@ namespace GreenFactory.Editor.BalanceImporter
             BalanceValidationResult result)
         {
             var byId = new Dictionary<string, OrderBoardRow>(StringComparer.Ordinal);
+            if (rows == null)
+            {
+                return byId;
+            }
+
             foreach (OrderBoardRow row in rows)
             {
                 if (string.IsNullOrEmpty(row.OrderBoardId))
@@ -502,7 +556,7 @@ namespace GreenFactory.Editor.BalanceImporter
         {
             var keys = new HashSet<string>(StringComparer.Ordinal);
             var templatesWithLines = new HashSet<string>(StringComparer.Ordinal);
-
+            if (rows != null)
             foreach (OrderLineRow row in rows)
             {
                 if (string.IsNullOrEmpty(row.OrderId))
@@ -584,6 +638,11 @@ namespace GreenFactory.Editor.BalanceImporter
 
         private static void ValidateRecipes(List<RecipeRow> rows, BalanceValidationResult result)
         {
+            if (rows == null)
+            {
+                return;
+            }
+
             var ids = new HashSet<string>(StringComparer.Ordinal);
             foreach (RecipeRow row in rows)
             {
@@ -632,6 +691,11 @@ namespace GreenFactory.Editor.BalanceImporter
 
         private static void ValidateUpgrades(List<UpgradeRow> rows, BalanceValidationResult result)
         {
+            if (rows == null)
+            {
+                return;
+            }
+
             var keys = new HashSet<string>(StringComparer.Ordinal);
             foreach (UpgradeRow row in rows)
             {
@@ -687,6 +751,11 @@ namespace GreenFactory.Editor.BalanceImporter
             BalanceValidationResult result)
         {
             var byId = new Dictionary<string, LevelRow>(StringComparer.Ordinal);
+            if (rows == null)
+            {
+                return byId;
+            }
+
             foreach (LevelRow row in rows)
             {
                 if (string.IsNullOrEmpty(row.LevelId))
@@ -745,6 +814,7 @@ namespace GreenFactory.Editor.BalanceImporter
             BalanceValidationResult result)
         {
             var seenLevels = new HashSet<string>(StringComparer.Ordinal);
+            if (rows != null)
             foreach (ScoringRow row in rows)
             {
                 if (string.IsNullOrEmpty(row.LevelId))

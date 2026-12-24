@@ -9,8 +9,8 @@ Tài liệu tổng hợp các đoạn code trọng tâm từ Tuần 1 đến Tu�
 ### 1. Logging 0-GC ở Release & Pure Domain Formatter (`GameLog` & `LogLine`)
 
 - **File tham chiếu:**
-  - [GameLog.cs](file:///d:/DHCT/LuanVanTotNghiep/GreenFactory/Assets/Scripts/Application/Logging/GameLog.cs#L12-L33)
-  - [LogLine.cs](file:///d:/DHCT/LuanVanTotNghiep/GreenFactory/Assets/Scripts/Domain/Logging/LogLine.cs#L6-L31)
+  - [GameLog.cs](../Assets/Scripts/Application/Logging/GameLog.cs#L12-L33)
+  - [LogLine.cs](../Assets/Scripts/Domain/Logging/LogLine.cs#L6-L31)
 - **Cơ chế cốt lõi:**
   - `GameLog.D(...)` và `GameLog.ConfigureStackTraceForVerbose()` gắn `[Conditional("GF_VERBOSE")]`: khi build Release không định nghĩa `GF_VERBOSE`, trình biên dịch C# **loại bỏ hoàn toàn lời gọi** tại call-site (0-GC, không cấp phát chuỗi).
   - `GameLog.W(...)` và `GameLog.E(...)` **không** gắn `[Conditional]` nên vẫn giữ lại trong bản Release để ghi nhận cảnh báo và lỗi thực tế.
@@ -28,8 +28,8 @@ Tài liệu tổng hợp các đoạn code trọng tâm từ Tuần 1 đến Tu�
 ### 2. Singleton `DontDestroyOnLoad` & Khởi tạo DOTween an toàn (`GameBootstrapper` & `AnimationBootstrapper`)
 
 - **File tham chiếu:**
-  - [GameBootstrapper.cs](file:///d:/DHCT/LuanVanTotNghiep/GreenFactory/Assets/Scripts/Bootstrap/GameBootstrapper.cs#L15-L90)
-  - [AnimationBootstrapper.cs](file:///d:/DHCT/LuanVanTotNghiep/GreenFactory/Assets/Scripts/Bootstrap/AnimationBootstrapper.cs#L9-L40)
+  - [GameBootstrapper.cs](../Assets/Scripts/Bootstrap/GameBootstrapper.cs#L15-L90)
+  - [AnimationBootstrapper.cs](../Assets/Scripts/Bootstrap/AnimationBootstrapper.cs#L9-L40)
 - **Cơ chế cốt lõi:**
   - `GameBootstrapper.Awake()` kiểm tra `if (Instance != null && Instance != this) { Destroy(gameObject); return; }`, sau đó gán `Instance = this` và `DontDestroyOnLoad(gameObject)` để đảm bảo chỉ có **1 instance duy nhất** tồn tại xuyên suốt khi chuyển scene (đã kiểm chứng bằng `T01` trên OPPO Reno7 5G).
   - `OnDestroy()` hủy và giải phóng `CancellationTokenSource` (`_cts.Cancel(); _cts.Dispose();`) để tránh rò rỉ task bất đồng bộ khi thoát.
@@ -47,8 +47,8 @@ Tài liệu tổng hợp các đoạn code trọng tâm từ Tuần 1 đến Tu�
 ### 3. Game Feel nút bấm `GF-29` & Safe Area 0-GC (`ButtonFeedback` & `SafeAreaFitter`)
 
 - **File tham chiếu:**
-  - [ButtonFeedback.cs](file:///d:/DHCT/LuanVanTotNghiep/GreenFactory/Assets/Scripts/Presentation/GameFeel/ButtonFeedback.cs#L11-L100)
-  - [SafeAreaFitter.cs](file:///d:/DHCT/LuanVanTotNghiep/GreenFactory/Assets/Scripts/Presentation/UI/SafeAreaFitter.cs#L9-L67)
+  - [ButtonFeedback.cs](../Assets/Scripts/Presentation/GameFeel/ButtonFeedback.cs#L11-L100)
+  - [SafeAreaFitter.cs](../Assets/Scripts/Presentation/UI/SafeAreaFitter.cs#L9-L67)
 - **Cơ chế cốt lõi:**
   - `ButtonFeedback` thực thi chuẩn `GF-29`: nhấn (`OnPointerDown`) thu nhỏ về `0.9f` trong `0.08s` (`Ease.InQuad`); thả/hủy/rời nút (`OnPointerUp` / `OnPointerExit` / `OnCancel`) trả về `_originalScale` trong `0.15s` (`Ease.OutBack`).
   - Tween gắn `.SetUpdate(true)` (chạy cả khi `Time.timeScale == 0` lúc Pause), `.SetLink(gameObject)` (tự hủy tween nếu GameObject bị Destroy) và `.OnKill(() => _scaleTween = null)`. `OnDisable()` cũng kill tween và trả scale gốc ngay.
@@ -67,9 +67,9 @@ Tài liệu tổng hợp các đoạn code trọng tâm từ Tuần 1 đến Tu�
 ### 4. Nhập & kiểm định dữ liệu cân bằng từ Excel (`BalanceExcelReader`, `BalanceValidator`, `BalanceImporter`)
 
 - **File tham chiếu:**
-  - [BalanceExcelReader.cs](file:///d:/DHCT/LuanVanTotNghiep/GreenFactory/Assets/Editor/BalanceImporter/BalanceExcelReader.cs#L14-L60)
-  - [BalanceValidator.cs](file:///d:/DHCT/LuanVanTotNghiep/GreenFactory/Assets/Editor/BalanceImporter/BalanceValidator.cs#L9-L50)
-  - [BalanceImporter.cs](file:///d:/DHCT/LuanVanTotNghiep/GreenFactory/Assets/Editor/BalanceImporter/BalanceImporter.cs#L13-L52)
+  - [BalanceExcelReader.cs](../Assets/Editor/BalanceImporter/BalanceExcelReader.cs#L14-L60)
+  - [BalanceValidator.cs](../Assets/Editor/BalanceImporter/BalanceValidator.cs#L9-L50)
+  - [BalanceImporter.cs](../Assets/Editor/BalanceImporter/BalanceImporter.cs#L13-L52)
 - **Cơ chế cốt lõi:**
   - Đặt trong `Assets/Editor/BalanceImporter` (`includePlatforms: ["Editor"]`) cùng các DLL `ExcelDataReader` trong `Assets/Editor/Plugins/` → **tuyệt đối không đóng gói vào APK**, chỉ chạy trên Unity Editor.
   - `BalanceExcelReader` đăng ký `CodePagesEncodingProvider.Instance` 1 lần, mở file với `FileShare.ReadWrite` (đọc được ngay cả khi đang mở Excel), kiểm tra đủ 12 sheet & đúng tên header dòng 1 (`StringComparer.Ordinal`), lưu `RowNumber` gốc (1-indexed) và parse số theo `CultureInfo.InvariantCulture`.
@@ -87,10 +87,10 @@ Tài liệu tổng hợp các đoạn code trọng tâm từ Tuần 1 đến Tu�
 ### 5. Tách Domain thuần, Provider bất biến & Đối chiếu SQL (`GameConfigAsset`, `LocalGameConfigProvider`, `LocalTrashSpriteProvider`, `ConfigProviderContractTests`)
 
 - **File tham chiếu:**
-  - `Assets/Scripts/Configuration/ScriptableObjects/GameConfigAsset.cs` (`ToSnapshot`)
-  - [LocalGameConfigProvider.cs](file:///d:/DHCT/LuanVanTotNghiep/GreenFactory/Assets/Scripts/Configuration/Providers/LocalGameConfigProvider.cs#L12-L44)
-  - [LocalTrashSpriteProvider.cs](file:///d:/DHCT/LuanVanTotNghiep/GreenFactory/Assets/Scripts/Configuration/Providers/LocalTrashSpriteProvider.cs#L11-L70)
-  - `Assets/Tests/EditMode/ConfigProviderContractTests.cs`
+  - [GameConfigAsset.cs](../Assets/Scripts/Configuration/ScriptableObjects/GameConfigAsset.cs) (`ToSnapshot`)
+  - [LocalGameConfigProvider.cs](../Assets/Scripts/Configuration/Providers/LocalGameConfigProvider.cs#L12-L44)
+  - [LocalTrashSpriteProvider.cs](../Assets/Scripts/Configuration/Providers/LocalTrashSpriteProvider.cs#L11-L70)
+  - [ConfigProviderContractTests.cs](../Assets/Tests/EditMode/ConfigProviderContractTests.cs)
 - **Cơ chế cốt lõi:**
   - Tầng `Domain` (`GameConfigSnapshot`, `TrashTypeData`, ...) giữ `noEngineReferences: true`, chỉ lưu `trashId` dạng `string`, **không** chứa `UnityEngine.Sprite`.
   - `GameConfigAsset.ToSnapshot(GameplayRulesAsset)` chuyển đổi dữ liệu ScriptableObject thành `GameConfigSnapshot` bất biến (`IReadOnlyList` / `IReadOnlyDictionary`, tra cứu `StringComparer.Ordinal`).

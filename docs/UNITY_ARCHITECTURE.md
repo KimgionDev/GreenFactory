@@ -22,6 +22,8 @@ Mỗi thư mục dưới Assets/Scripts dùng namespace và asmdef GreenFactory.
 | Presentation | Application, Domain | MVP cho HUD, kho, cửa hàng và hạng. View nhận input, Presenter đọc trạng thái qua sự kiện; chỉ lấy dữ liệu/ảnh qua provider |
 | Bootstrap | Các module trên | Ghép phụ thuộc và quản lý scene. MVP lắp bản Local; khi bật OTA chỉ đổi chỗ khởi tạo sang provider Remote |
 
+Phụ thuộc gói ngoài thực tế của 3 `.asmdef`: `Components` và `Presentation` tham chiếu thêm `DOTween.Modules`, `Unity.TextMeshPro`, `Unity.InputSystem`; `Bootstrap` tham chiếu thêm `DOTween.Modules` (giữ `Domain` `noEngineReferences: true`).
+
 Assets/Editor/BalanceImporter chỉ chạy Editor. Kiểm tra 12 bảng theo SDD §4.2 trước khi ghi asset. ImportRules là hướng dẫn. Các quy tắc mới chưa có cột số riêng dùng GameplayRules.asset theo phiên bản, gồm ngưỡng cảnh báo, giới hạn điểm sinh, đếm ngược và chu kỳ đổi đơn. Tránh sao chép giá trị đã có cột Excel.
 
 ## Cấu hình, ảnh vật phẩm và cửa OTA

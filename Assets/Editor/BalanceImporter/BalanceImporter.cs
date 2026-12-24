@@ -50,6 +50,20 @@ namespace GreenFactory.Editor.BalanceImporter
             return result;
         }
 
+        public static BalanceImportResult ImportWorkbookToAsset(BalanceWorkbookData workbook, GameConfigAsset targetAsset)
+        {
+            var validation = new BalanceValidationResult();
+            new BalanceValidator().Validate(workbook, validation);
+            var result = new BalanceImportResult(workbook, validation);
+            if (!result.IsSuccess || targetAsset == null)
+            {
+                return result;
+            }
+
+            ApplyWorkbookToAsset(workbook, targetAsset);
+            return result;
+        }
+
         public static void ApplyWorkbookToAsset(BalanceWorkbookData wb, GameConfigAsset targetAsset)
         {
             if (wb == null)

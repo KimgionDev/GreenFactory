@@ -369,7 +369,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 710ca352da79bd24a94c695e3dd61723, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GreenFactory.Bootstrap::GreenFactory.Bootstrap.GameBootstrapper
-  _trashSpriteCatalog: {fileID: 0}
+  _gameConfig: {fileID: 11400000, guid: 164f536df50cf0447a07c43658ab4004, type: 2}
+  _gameplayRules: {fileID: 11400000, guid: f3f5bc03c70e5bd488282dc4cc110063, type: 2}
+  _trashSpriteCatalog: {fileID: 11400000, guid: 9ccd192ce3aeb9d47aeeb6e72c1ef1a7, type: 2}
   _animationBootstrapper: {fileID: 0}
 --- !u!4 &1006832291
 Transform:

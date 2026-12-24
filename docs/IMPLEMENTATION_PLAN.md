@@ -27,14 +27,14 @@ Mỗi tuần dự kiến 5 ngày. Hai ngày đầu viết ca thử và logic, ha
 
 ## Tuần 2 • P2 • Cấu hình
 
-- [ ] Ngày 1–2 • Viết BalanceImporter và BalanceValidator trong Assets/Editor, dùng ExcelDataReader chỉ cho Editor.
-- [ ] Ngày 3–4 • Sinh GameConfig và GameplayRules trong Assets/Data. Liên kết 9 sprite theo mã và kiểm tra cấu hình SQL. Tạo preset Game Feel và Visual tách collider. Nối BalanceImporter → ScriptableObject → `GameConfigSnapshot`; kiểm tra `TrashFactory`, HUD, Kho và Đơn hàng chỉ đọc qua `IGameConfigProvider`/`ITrashSpriteProvider`; thử fallback sprite.
-- [ ] Ngày 5 • Import trên bản sao có lỗi rồi so dữ liệu. T02. Kiểm tra provider trả snapshot và fallback ảnh (T24).
+- [x] Ngày 1–2 • Viết BalanceImporter và BalanceValidator trong Assets/Editor, dùng ExcelDataReader chỉ cho Editor. — Đã cài 4 DLL Editor-only trong `Assets/Editor/Plugins/`, tạo `GreenFactory.Editor.BalanceImporter` (`BalanceExcelReader`, `BalanceValidator`, `BalanceImporter`, 12 lớp Row) và hợp nhất PR 1 vào `main` (`14450e6`).
+- [x] Ngày 3–4 • Sinh GameConfig và GameplayRules trong Assets/Data. Liên kết 9 sprite theo mã và kiểm tra cấu hình SQL. Tạo preset Game Feel và nối BalanceImporter → ScriptableObject → `GameConfigSnapshot`; thử fallback sprite. — Đã sinh đủ `GameConfig.asset`, `GameplayRules.asset`, `TrashSpriteCatalog.asset` (9 sprite `Assets/Art/Sprites/Trash/{trashId}.png` + fallback `fruit_peel.png`), và 3 preset `Assets/Data/GameFeel/`; nối `LocalGameConfigProvider` & `GameBootstrapper` trả `GameConfigSnapshot` bất biến 12 bảng và kiểm tra khớp `schema.postgresql.sql`.
+- [x] Ngày 5 • Import trên bản sao có lỗi rồi so dữ liệu. T02. Kiểm tra provider trả snapshot và fallback ảnh (T24). — Unity Test Runner EditMode **20/20 pass xanh** (`BalanceImporterTests` 8, `ConfigProviderContractTests` 4, `LocalTrashSpriteProviderTests` 4, `LogLineTests` 4), phủ `T02`, `T24` và đối chiếu khớp 100% `docs/schema.postgresql.sql` ↔ `docs/GreenFactory_Balance.xlsx`; đã tạo `docs/DEFENSE_CODE_NOTES.md`.
 
 ## Tuần 3 • P3–4 • Băng chuyền
 
 - [ ] Ngày 1–2 • Viết WaveStateMachine, BaleHealth, TrashFactory, TrashPool và BalePool.
-- [ ] Ngày 3–4 • Dựng hai băng, hố, ba thùng, TrashDragHandler, RobotArmView (`1_3_robot_arm_claw`, `1_4_arm_segment`, `sfx_claw_grab`) và HUDPresenter. Gắn collider, layer và prefab. Gắn GF-01–12 và GF-33, thử T16, T22.
+- [ ] Ngày 3–4 • Dựng hai băng, hố, ba thùng, TrashDragHandler, RobotArmView (`1_3_robot_arm_claw`, `1_4_arm_segment`, `sfx_claw_grab`) và HUDPresenter. Gắn collider, layer và prefab (Visual tách collider). Kiểm tra `TrashFactory`, HUD, Kho và Đơn hàng chỉ đọc qua `IGameConfigProvider`/`ITrashSpriteProvider`. Gắn GF-01–12 và GF-33, thử T16, T22.
 - [ ] Ngày 5 • Chơi một đợt trên điện thoại, ghi video và seed. T03–04.
 
 ## Tuần 4 • P5 • Kho
@@ -99,7 +99,7 @@ Mỗi tuần dự kiến 5 ngày. Hai ngày đầu viết ca thử và logic, ha
 
 ## Giai đoạn bổ sung • Camera AI (Rác tự tạo) • Tuần 11–13
 
-Triển khai theo [D8](DECISIONS.md) **sau khi hoàn tất lõi offline (Tuần 1–9) và Backend cơ bản (Tuần 10–11)** để không ảnh hưởng tiến độ lõi Cái Răng, chế độ Ranked, thông số `cai_rang_v3_3` và cấu trúc 7 `.asmdef`:
+Triển khai theo [D8](DECISIONS.md) **sau khi hoàn tất lõi offline (Tuần 1–9) và Backend cơ bản (Tuần 10–11)** để không ảnh hưởng tiến độ lõi Cái Răng, chế độ Ranked, thông số `cai_rang_v3_3` và cấu trúc 7 `.asmdef`. **Mốc cắt rủi ro:** nếu hết Tuần 11 lõi Backend và Cloud chưa chạy ổn định, chuyển Camera AI sang Hướng phát triển tương lai (tương tự OTA) để bảo vệ tiến độ viết báo cáo Tuần 14–15:
 
 - [ ] Tuần 11 (cuối tuần) • Backend dữ liệu & cấu hình: bổ sung migration EF Core cho bảng `"UserCustomTrash"` và `"UserAiDailyQuota"` (PascalCase); cấu hình API Key Gemini, Cloudflare Workers AI, Supabase Storage qua `dotnet user-secrets` (dev) và `Environment Variables` (Render).
 - [ ] Tuần 12 • Backend pipeline 4 bước & API: triển khai `CustomTrashController` (`GET/POST /api/v1/me/custom-trash`, `DELETE /api/v1/me/custom-trash/{id}`), `CustomTrashService` (kiểm tra `<= 2 MB`, `< 5` món, `< 10` lượt/ngày; Gemini `gemini-3.5-flash-lite` + fallback `gemini-3.6-flash`/`gemini-3.8-flash` với `responseSchema`; Cloudflare `flux-1-schnell`; `SixLabors.ImageSharp` 4.0 BFS xóa nền → Auto-Crop → 32×32 → Indexed PNG 8-bit `HexadecatreeQuantizer`, `MaxColors = 32`, `Dither = null`; upload/xóa đồng bộ Supabase Storage) và mã lỗi `NOT_TRASH`, `UNSAFE_IMAGE`, `CUSTOM_TRASH_LIMIT_REACHED`, `DAILY_LIMIT_REACHED`, `AI_BUSY`. Chạy test Backend `T26–T29`.

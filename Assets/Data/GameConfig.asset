@@ -1,0 +1,377 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7617d6d3b68221e4391235914f3ce4a7, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: GreenFactory.Configuration::GreenFactory.Configuration.GameConfigAsset
+  _levels:
+  - levelId: cai_rang
+    displayName: "C\xE1i R\u0103ng, C\u1EA7n Th\u01A1"
+    configVersion: cai_rang_v3_3
+    initialGold: 100
+    bossTargetGold: 300
+    initialScore: 1000
+    organicCapacity: 24
+    recyclableCapacity: 32
+    hazardousCapacity: 20
+    initialBlockSlots: 1
+    waveId: wave_cai_rang
+    bossId: boss_cai_rang
+    orderBoardId: board_cai_rang
+  _trashTypes:
+  - trashId: fruit_peel
+    displayName: "V\u1ECF tr\xE1i c\xE2y"
+    category: Organic
+    scrapGoldPerItem: 1
+    disposalGoldPerItem: 0
+    blockSize: 16
+    blocksPerSlot: 8
+  - trashId: food_scraps
+    displayName: "Th\u1EE9c \u0103n th\u1EEBa"
+    category: Organic
+    scrapGoldPerItem: 1
+    disposalGoldPerItem: 0
+    blockSize: 16
+    blocksPerSlot: 8
+  - trashId: leaves
+    displayName: "L\xE1 c\xE2y"
+    category: Organic
+    scrapGoldPerItem: 1
+    disposalGoldPerItem: 0
+    blockSize: 16
+    blocksPerSlot: 8
+  - trashId: plastic_bottle
+    displayName: "Chai nh\u1EF1a"
+    category: Recyclable
+    scrapGoldPerItem: 2
+    disposalGoldPerItem: 0
+    blockSize: 16
+    blocksPerSlot: 8
+  - trashId: drink_can
+    displayName: "Lon n\u01B0\u1EDBc"
+    category: Recyclable
+    scrapGoldPerItem: 2
+    disposalGoldPerItem: 0
+    blockSize: 16
+    blocksPerSlot: 8
+  - trashId: cardboard
+    displayName: "B\xECa carton"
+    category: Recyclable
+    scrapGoldPerItem: 2
+    disposalGoldPerItem: 0
+    blockSize: 16
+    blocksPerSlot: 8
+  - trashId: used_battery
+    displayName: "Pin c\u0169"
+    category: Hazardous
+    scrapGoldPerItem: 0
+    disposalGoldPerItem: 2
+    blockSize: 16
+    blocksPerSlot: 8
+  - trashId: broken_bulb
+    displayName: "B\xF3ng \u0111\xE8n v\u1EE1"
+    category: Hazardous
+    scrapGoldPerItem: 0
+    disposalGoldPerItem: 2
+    blockSize: 16
+    blocksPerSlot: 8
+  - trashId: chemical_bottle
+    displayName: "Chai h\xF3a ch\u1EA5t"
+    category: Hazardous
+    scrapGoldPerItem: 0
+    disposalGoldPerItem: 2
+    blockSize: 16
+    blocksPerSlot: 8
+  _trashPools:
+  - poolId: mixed_cai_rang
+    trashId: fruit_peel
+    weight: 25
+  - poolId: mixed_cai_rang
+    trashId: food_scraps
+    weight: 10
+  - poolId: mixed_cai_rang
+    trashId: leaves
+    weight: 10
+  - poolId: mixed_cai_rang
+    trashId: plastic_bottle
+    weight: 25
+  - poolId: mixed_cai_rang
+    trashId: drink_can
+    weight: 10
+  - poolId: mixed_cai_rang
+    trashId: cardboard
+    weight: 10
+  - poolId: mixed_cai_rang
+    trashId: used_battery
+    weight: 4
+  - poolId: mixed_cai_rang
+    trashId: broken_bulb
+    weight: 3
+  - poolId: mixed_cai_rang
+    trashId: chemical_bottle
+    weight: 3
+  _waves:
+  - waveId: wave_cai_rang
+    balesPerBurst: 4
+    burstDurationSeconds: 8
+    restSeconds: 16
+    trashPerBale: 6
+    baleTapCount: 2
+    baleLifetimeSeconds: 15
+    trashLifetimeSeconds: 17.5
+    trashPoolId: mixed_cai_rang
+    repeatForever: 1
+  _orderBoards:
+  - orderBoardId: board_cai_rang
+    activeOrderCount: 3
+    refreshEveryBursts: 1
+    allowManualRefresh: 1
+    manualRefreshGold: 0
+    orderPoolId: orders_cai_rang
+  _orderTemplates:
+  - orderId: organic_small
+    displayName: "Thu gom h\u1EEFu c\u01A1"
+    weight: 30
+    rewardMultiplierMin: 1
+    rewardMultiplierMax: 1.2
+  - orderId: recyclable_small
+    displayName: "Thu mua t\xE1i ch\u1EBF"
+    weight: 40
+    rewardMultiplierMin: 1
+    rewardMultiplierMax: 1.2
+  - orderId: recyclable_block
+    displayName: "Thu mua kh\u1ED1i t\xE1i ch\u1EBF"
+    weight: 20
+    rewardMultiplierMin: 1
+    rewardMultiplierMax: 1.2
+  - orderId: organic_block
+    displayName: "Thu gom kh\u1ED1i h\u1EEFu c\u01A1"
+    weight: 10
+    rewardMultiplierMin: 1
+    rewardMultiplierMax: 1.2
+  _orderPools:
+  - orderPoolId: orders_cai_rang
+    orderId: organic_small
+  - orderPoolId: orders_cai_rang
+    orderId: recyclable_small
+  - orderPoolId: orders_cai_rang
+    orderId: recyclable_block
+  - orderPoolId: orders_cai_rang
+    orderId: organic_block
+  _orderLines:
+  - orderId: organic_small
+    lineIndex: 1
+    itemForm: Loose
+    category: Organic
+    quantityMin: 4
+    quantityMax: 8
+    goldPerUnit: 3
+  - orderId: recyclable_small
+    lineIndex: 1
+    itemForm: Loose
+    category: Recyclable
+    quantityMin: 4
+    quantityMax: 8
+    goldPerUnit: 4
+  - orderId: recyclable_block
+    lineIndex: 1
+    itemForm: Block
+    category: Recyclable
+    quantityMin: 1
+    quantityMax: 2
+    goldPerUnit: 85
+  - orderId: organic_block
+    lineIndex: 1
+    itemForm: Block
+    category: Organic
+    quantityMin: 1
+    quantityMax: 2
+    goldPerUnit: 65
+  _recipes:
+  - recipeId: press_organic
+    inputCategory: Organic
+    inputForm: Loose
+    inputQuantity: 16
+    outputForm: Block
+    outputQuantity: 1
+    goldCost: 8
+  - recipeId: press_recyclable
+    inputCategory: Recyclable
+    inputForm: Loose
+    inputQuantity: 16
+    outputForm: Block
+    outputQuantity: 1
+    goldCost: 8
+  - recipeId: press_hazardous
+    inputCategory: Hazardous
+    inputForm: Loose
+    inputQuantity: 16
+    outputForm: Block
+    outputQuantity: 1
+    goldCost: 8
+  - recipeId: craft_neutralizer
+    inputCategory: Hazardous
+    inputForm: Block
+    inputQuantity: 1
+    outputForm: Neutralizer
+    outputQuantity: 1
+    goldCost: 70
+  _upgrades:
+  - upgradeId: organic_capacity
+    category: Organic
+    targetLevel: 1
+    goldCost: 60
+    capacityAdded: 16
+    blockSlotsAdded: 0
+    workerCountAdded: 0
+    workerCycleSeconds: 0
+    conveyorSpeedMultiplier: 0
+  - upgradeId: organic_capacity
+    category: Organic
+    targetLevel: 2
+    goldCost: 100
+    capacityAdded: 16
+    blockSlotsAdded: 0
+    workerCountAdded: 0
+    workerCycleSeconds: 0
+    conveyorSpeedMultiplier: 0
+  - upgradeId: recyclable_capacity
+    category: Recyclable
+    targetLevel: 1
+    goldCost: 60
+    capacityAdded: 16
+    blockSlotsAdded: 0
+    workerCountAdded: 0
+    workerCycleSeconds: 0
+    conveyorSpeedMultiplier: 0
+  - upgradeId: recyclable_capacity
+    category: Recyclable
+    targetLevel: 2
+    goldCost: 100
+    capacityAdded: 16
+    blockSlotsAdded: 0
+    workerCountAdded: 0
+    workerCycleSeconds: 0
+    conveyorSpeedMultiplier: 0
+  - upgradeId: hazardous_capacity
+    category: Hazardous
+    targetLevel: 1
+    goldCost: 60
+    capacityAdded: 16
+    blockSlotsAdded: 0
+    workerCountAdded: 0
+    workerCycleSeconds: 0
+    conveyorSpeedMultiplier: 0
+  - upgradeId: hazardous_capacity
+    category: Hazardous
+    targetLevel: 2
+    goldCost: 100
+    capacityAdded: 16
+    blockSlotsAdded: 0
+    workerCountAdded: 0
+    workerCycleSeconds: 0
+    conveyorSpeedMultiplier: 0
+  - upgradeId: block_slots
+    category: Any
+    targetLevel: 1
+    goldCost: 80
+    capacityAdded: 0
+    blockSlotsAdded: 1
+    workerCountAdded: 0
+    workerCycleSeconds: 0
+    conveyorSpeedMultiplier: 0
+  - upgradeId: block_slots
+    category: Any
+    targetLevel: 2
+    goldCost: 120
+    capacityAdded: 0
+    blockSlotsAdded: 1
+    workerCountAdded: 0
+    workerCycleSeconds: 0
+    conveyorSpeedMultiplier: 0
+  - upgradeId: npc_worker
+    category: OrganicOrRecyclable
+    targetLevel: 1
+    goldCost: 100
+    capacityAdded: 0
+    blockSlotsAdded: 0
+    workerCountAdded: 1
+    workerCycleSeconds: 2.5
+    conveyorSpeedMultiplier: 0
+  - upgradeId: npc_speed
+    category: OrganicOrRecyclable
+    targetLevel: 1
+    goldCost: 80
+    capacityAdded: 0
+    blockSlotsAdded: 0
+    workerCountAdded: 0
+    workerCycleSeconds: 2
+    conveyorSpeedMultiplier: 0
+  - upgradeId: npc_speed
+    category: OrganicOrRecyclable
+    targetLevel: 2
+    goldCost: 120
+    capacityAdded: 0
+    blockSlotsAdded: 0
+    workerCountAdded: 0
+    workerCycleSeconds: 1.6
+    conveyorSpeedMultiplier: 0
+  - upgradeId: conveyor_control
+    category: Any
+    targetLevel: 1
+    goldCost: 70
+    capacityAdded: 0
+    blockSlotsAdded: 0
+    workerCountAdded: 0
+    workerCycleSeconds: 0
+    conveyorSpeedMultiplier: 0.9
+  - upgradeId: conveyor_control
+    category: Any
+    targetLevel: 2
+    goldCost: 110
+    capacityAdded: 0
+    blockSlotsAdded: 0
+    workerCountAdded: 0
+    workerCycleSeconds: 0
+    conveyorSpeedMultiplier: 0.8
+  _bosses:
+  - bossId: boss_cai_rang
+    hitPoints: 80
+    totalBales: 0
+    balesPerBurst: 4
+    burstDurationSeconds: 8
+    restSeconds: 6
+    trashPerBale: 6
+    correctItemsRequired: 4
+    damagePerPassedBale: 10
+    timeLimitSeconds: 120
+    trashPoolId: mixed_cai_rang
+    baleTapCount: 2
+    baleLifetimeSeconds: 15
+    trashLifetimeSeconds: 17.5
+    neutralizerDamage: 30
+    neutralizerCancelBales: 4
+    neutralizerCarryLimit: 1
+    pitHealHp: 2
+    pitBaleHealHp: 10
+    neutralizerStunSeconds: 12
+    skillId: hyacinth_bin_bind
+  _scoring:
+  - levelId: cai_rang
+    wrongDropGoldPenalty: 2
+    wrongDropScorePenalty: 10
+    pitItemGoldPenalty: 3
+    pitItemScorePenalty: 15
+    unopenedBaleGoldPenalty: 18
+    unopenedBaleScorePenalty: 90
+    oneStarMinScore: 0
+    twoStarMinScore: 700
+    threeStarMinScore: 900

@@ -64,12 +64,24 @@ namespace GreenFactory.Components
             double clampedProgress = ClampSpawnProgress(baleProgress, _snapshot.GameplayRules.MaxTrashSpawnProgress);
             var spawned = new List<PooledTrashRecord>(count);
 
-            for (int i = 0; i < count; i++)
+            try
             {
-                TrashTypeData trashType = WeightedTrashSelector.SelectTrashType(_snapshot, poolId, _randomSource.NextDouble);
-                Sprite sprite = _spriteProvider.GetSprite(trashType.TrashId);
-                PooledTrashRecord record = _trashPool.Rent(parentBaleId, trashType, clampedProgress, sprite);
-                spawned.Add(record);
+                for (int i = 0; i < count; i++)
+                {
+                    TrashTypeData trashType = WeightedTrashSelector.SelectTrashType(_snapshot, poolId, _randomSource.NextDouble);
+                    Sprite sprite = _spriteProvider.GetSprite(trashType.TrashId);
+                    PooledTrashRecord record = _trashPool.Rent(parentBaleId, trashType, clampedProgress, sprite);
+                    spawned.Add(record);
+                }
+            }
+            catch
+            {
+                for (int j = 0; j < spawned.Count; j++)
+                {
+                    _trashPool.Release(spawned[j]);
+                }
+
+                throw;
             }
 
             return spawned;

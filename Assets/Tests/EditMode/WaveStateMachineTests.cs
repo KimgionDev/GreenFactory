@@ -187,5 +187,36 @@ namespace GreenFactory.Tests.EditMode
             Assert.That(machine.CurrentPhase, Is.EqualTo(WavePhase.NormalRest));
             Assert.That(machine.RemainingRestSeconds, Is.EqualTo(remainingBeforePause).Within(1e-6));
         }
+
+        [Test]
+        public void Tick_RestExpiryWithOvershoot_CarriesOverSpawnProgressIntoNextBurst()
+        {
+            var machineA = new WaveStateMachine(CreateDefaultWaveConfig(), CreateDefaultRules());
+            var machineB = new WaveStateMachine(CreateDefaultWaveConfig(), CreateDefaultRules());
+
+            // Advance both machines to 1.0s remaining in NormalRest (16s rest -> 15s elapsed)
+            foreach (WaveStateMachine machine in new[] { machineA, machineB })
+            {
+                machine.Tick(6.0, 0, 0);
+                machine.Tick(0.5, 0, 0);
+                machine.Tick(15.0, 0, 0);
+                Assert.That(machine.CurrentPhase, Is.EqualTo(WavePhase.NormalRest));
+                Assert.That(machine.RemainingRestSeconds, Is.EqualTo(1.0).Within(1e-6));
+            }
+
+            // Machine A: exact boundary Tick(1.0) then Tick(2.0) -> 1st bale at rest end + 2nd bale after 2.0s = 2 bales
+            WaveTickResult a1 = machineA.Tick(1.0, 0, 0);
+            Assert.That(a1.RestEnded, Is.True);
+            Assert.That(a1.BurstStarted, Is.True);
+            WaveTickResult a2 = machineA.Tick(2.0, 0, 0);
+            Assert.That(a2.BalesToSpawn, Is.EqualTo(2));
+
+            // Machine B: single overshoot Tick(3.0) then Tick(0.0) -> carries 2.0s overshoot into next burst -> 2 bales
+            WaveTickResult b1 = machineB.Tick(3.0, 0, 0);
+            Assert.That(b1.RestEnded, Is.True);
+            Assert.That(b1.BurstStarted, Is.True);
+            WaveTickResult b2 = machineB.Tick(0.0, 0, 0);
+            Assert.That(b2.BalesToSpawn, Is.EqualTo(2));
+        }
     }
 }

@@ -46,6 +46,10 @@ namespace GreenFactory.Tests.EditMode
             var storedItem = new TrashRuntimeItem();
             storedItem.Initialize(1, 1, "plastic_bottle", TrashCategory.Recyclable, 0.2);
 
+            Assert.That(storedItem.TryFinalizeStored(), Is.False);
+            Assert.That(storedItem.State, Is.EqualTo(TrashLifecycleState.OnConveyor));
+
+            Assert.That(storedItem.TryClaim(TrashOwner.Player), Is.True);
             Assert.That(storedItem.TryFinalizeStored(), Is.True);
             Assert.That(storedItem.State, Is.EqualTo(TrashLifecycleState.Stored));
             Assert.That(storedItem.TryFinalizeStored(), Is.False);

@@ -42,5 +42,16 @@ namespace GreenFactory.Tests.EditMode
             Assert.That(clock.ElapsedMs, Is.EqualTo(15750));
             Assert.That(clock.ElapsedSeconds, Is.EqualTo(15.75).Within(1e-9));
         }
+
+        [Test]
+        public void RestoreElapsedMs_LargeExactMillisecondValue_PreservesExactMillisecondsAndSeconds()
+        {
+            var clock = new SimulationClock();
+
+            clock.RestoreElapsedMs(32768001);
+
+            Assert.That(clock.ElapsedMs, Is.EqualTo(32768001));
+            Assert.That(clock.ElapsedSeconds, Is.EqualTo(32768.001).Within(1e-9));
+        }
     }
 }

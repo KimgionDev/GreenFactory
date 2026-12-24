@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -42,6 +43,28 @@ namespace GreenFactory.Tests.EditMode
             {
                 return _sprites.TryGetValue(trashId, out Sprite sprite) ? sprite : _fallbackSprite;
             }
+        }
+
+        private sealed class SequenceRandomSource : IRandomSource
+        {
+            private readonly double[] _values;
+            private int _index;
+
+            public int Seed => 0;
+
+            public SequenceRandomSource(params double[] values)
+            {
+                _values = values;
+            }
+
+            public double NextDouble()
+            {
+                double value = _values[_index < _values.Length ? _index : _values.Length - 1];
+                _index++;
+                return value;
+            }
+
+            public int NextInt(int minInclusive, int maxExclusive) => minInclusive;
         }
 
         private static GameConfigSnapshot CreateWeightedSnapshot()
@@ -115,8 +138,8 @@ namespace GreenFactory.Tests.EditMode
             }
             finally
             {
-                Object.DestroyImmediate(sprite);
-                Object.DestroyImmediate(texture);
+                UnityEngine.Object.DestroyImmediate(sprite);
+                UnityEngine.Object.DestroyImmediate(texture);
             }
         }
 
@@ -195,9 +218,85 @@ namespace GreenFactory.Tests.EditMode
             }
             finally
             {
-                Object.DestroyImmediate(fallbackSprite);
-                Object.DestroyImmediate(texture);
+                UnityEngine.Object.DestroyImmediate(fallbackSprite);
+                UnityEngine.Object.DestroyImmediate(texture);
             }
+        }
+
+        [Test]
+        public async Task SpawnBaleLoot_MidBatchSelectionThrows_ReleasesAlreadyRentedRecords()
+        {
+            var trashTypes = new[]
+            {
+                new TrashTypeData("organic_leaf", "Organic Leaf", TrashCategory.Organic, 5, 0, 16, 8)
+            };
+            var trashPools = new[]
+            {
+                new TrashPoolEntryData("pool_partial", "organic_leaf", 50.0),
+                new TrashPoolEntryData("pool_partial", "missing_trash_id", 50.0)
+            };
+            var snapshot = new GameConfigSnapshot(
+                configVersion: "test_v1",
+                levels: null,
+                trashTypes: trashTypes,
+                trashPools: trashPools,
+                waves: null,
+                orderBoards: null,
+                orderTemplates: null,
+                orderPools: null,
+                orderLines: null,
+                recipes: null,
+                upgrades: null,
+                bosses: null,
+                scoring: null,
+                gameplayRules: new GameplayRulesData(maxTrashSpawnProgress: 0.70f));
+
+            var trashPool = new TrashPool();
+            var factory = new TrashFactory(
+                new StubGameConfigProvider(snapshot),
+                new StubTrashSpriteProvider(new Dictionary<string, Sprite>()),
+                new SequenceRandomSource(0.1, 0.9),
+                trashPool);
+
+            await factory.InitializeAsync();
+
+            Assert.Throws<InvalidOperationException>(() =>
+                factory.SpawnBaleLoot(parentBaleId: 10, poolId: "pool_partial", count: 2, baleProgress: 0.5));
+            Assert.That(trashPool.ActiveCount, Is.EqualTo(0));
+            Assert.That(trashPool.AvailableCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SelectTrashType_OverflowingTotalWeight_ThrowsInvalidOperationException()
+        {
+            var trashTypes = new[]
+            {
+                new TrashTypeData("organic_leaf", "Organic Leaf", TrashCategory.Organic, 5, 0, 16, 8),
+                new TrashTypeData("recyclable_can", "Recyclable Can", TrashCategory.Recyclable, 10, 0, 16, 8)
+            };
+            var trashPools = new[]
+            {
+                new TrashPoolEntryData("pool_overflow", "organic_leaf", 1e308),
+                new TrashPoolEntryData("pool_overflow", "recyclable_can", 1e308)
+            };
+            var snapshot = new GameConfigSnapshot(
+                configVersion: "test_v1",
+                levels: null,
+                trashTypes: trashTypes,
+                trashPools: trashPools,
+                waves: null,
+                orderBoards: null,
+                orderTemplates: null,
+                orderPools: null,
+                orderLines: null,
+                recipes: null,
+                upgrades: null,
+                bosses: null,
+                scoring: null,
+                gameplayRules: new GameplayRulesData());
+
+            Assert.Throws<InvalidOperationException>(() =>
+                WeightedTrashSelector.SelectTrashType(snapshot, "pool_overflow", () => 0.5));
         }
     }
 }

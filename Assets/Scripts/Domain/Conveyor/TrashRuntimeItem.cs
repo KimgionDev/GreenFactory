@@ -109,7 +109,7 @@ namespace GreenFactory.Domain
 
         public bool TryFinalizeStored()
         {
-            if (State == TrashLifecycleState.Stored || State == TrashLifecycleState.Fallen)
+            if (State != TrashLifecycleState.HeldByPlayer && State != TrashLifecycleState.TargetedByWorker)
             {
                 return false;
             }

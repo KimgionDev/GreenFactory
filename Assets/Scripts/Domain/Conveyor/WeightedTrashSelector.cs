@@ -48,9 +48,9 @@ namespace GreenFactory.Domain
                 }
             }
 
-            if (totalWeight <= 0.0 || lastPositiveEntry == null)
+            if (double.IsNaN(totalWeight) || double.IsInfinity(totalWeight) || totalWeight <= 0.0 || lastPositiveEntry == null)
             {
-                throw new InvalidOperationException($"Trash pool '{poolId}' must have a positive total weight.");
+                throw new InvalidOperationException($"Trash pool '{poolId}' must have a finite positive total weight.");
             }
 
             double unit = nextUnitDouble();

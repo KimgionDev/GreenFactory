@@ -205,6 +205,7 @@ namespace GreenFactory.Domain
             }
             else if (CurrentPhase == WavePhase.NormalRest)
             {
+                double restOvershootSeconds = Math.Max(0.0, deltaSeconds - RemainingRestSeconds);
                 RemainingRestSeconds = Math.Max(0.0, RemainingRestSeconds - deltaSeconds);
 
                 if (!IsRestWarningActive && RemainingRestSeconds <= _gameplayRules.RestWarningSeconds)
@@ -220,6 +221,7 @@ namespace GreenFactory.Domain
                     autoClosePanelsRequested = true;
                     BurstIndex++;
                     StartNormalBurst();
+                    _spawnIntervalProgress += restOvershootSeconds / EffectiveSpawnIntervalSeconds;
                     burstStarted = true;
                 }
             }

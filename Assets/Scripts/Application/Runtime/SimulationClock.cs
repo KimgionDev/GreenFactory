@@ -4,10 +4,10 @@ namespace GreenFactory.Application
 {
     public sealed class SimulationClock : IClock
     {
-        private double _elapsedSeconds;
+        private double _elapsedMs;
 
-        public long ElapsedMs => (long)Math.Floor(_elapsedSeconds * 1000.0 + 1e-9);
-        public double ElapsedSeconds => _elapsedSeconds;
+        public long ElapsedMs => (long)Math.Floor(_elapsedMs + 1e-9);
+        public double ElapsedSeconds => _elapsedMs / 1000.0;
         public bool IsPaused { get; private set; }
 
         public void Advance(double deltaSeconds)
@@ -22,7 +22,7 @@ namespace GreenFactory.Application
                 return;
             }
 
-            _elapsedSeconds += deltaSeconds;
+            _elapsedMs += deltaSeconds * 1000.0;
         }
 
         public void SetPaused(bool paused)
@@ -37,7 +37,7 @@ namespace GreenFactory.Application
                 throw new ArgumentOutOfRangeException(nameof(savedElapsedMs), "Saved elapsed ms must be non-negative.");
             }
 
-            _elapsedSeconds = savedElapsedMs / 1000.0;
+            _elapsedMs = savedElapsedMs;
         }
     }
 }
